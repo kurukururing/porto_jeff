@@ -10,8 +10,9 @@ test('default theme is dark', async ({ page }) => {
 })
 
 test('theme choice persists across reload', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: /tema|theme/i }).click()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
   await page.reload()
   await expect(page.locator('html')).not.toHaveClass(/dark/)
   expect(await bg(page)).toBe('rgb(246, 245, 242)')
