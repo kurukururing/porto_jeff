@@ -28,6 +28,7 @@ test.describe('desktop viewport', () => {
     page.on('pageerror', (e) => errors.push(e.message))
     await open(page)
     const canvas = scene(page)
+    await expect(page.locator('#hero img[src*="lanyard-static"]')).toBeAttached()
     await expect(canvas).toBeVisible({ timeout: 15_000 })
     await expect(canvas).toHaveCSS('touch-action', 'pan-y')
     await expect(canvas).toHaveAttribute('aria-hidden', 'true')

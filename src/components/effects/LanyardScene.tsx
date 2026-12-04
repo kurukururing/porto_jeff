@@ -10,7 +10,7 @@ import type { LanyardProps } from './Lanyard'
 const SEG = 0.6
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
 
-function cardTexture({ name, roles, photoUrl }: Omit<LanyardProps, 'label'>) {
+function cardTexture(name: string, roles: string[], photoUrl: string | null) {
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 720
@@ -55,7 +55,7 @@ function cardTexture({ name, roles, photoUrl }: Omit<LanyardProps, 'label'>) {
   if (photoUrl) {
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    img.onload = () => draw(img)
+    img.onload = () => !texture.userData.disposed && draw(img)
     img.src = photoUrl
   }
   return texture
@@ -69,8 +69,14 @@ function Band({ props }: { props: LanyardProps }) {
   const card = useRef<RapierRigidBody>(null!)
   const segs = useRef<(THREE.Mesh | null)[]>([])
   const [dragged, setDragged] = useState<THREE.Vector3 | false>(false)
-  const texture = useMemo(() => cardTexture(props), [props])
-  useEffect(() => () => texture.dispose(), [texture])
+  const { name, photoUrl } = props
+  const rolesKey = props.roles.join('|')
+  const texture = useMemo(() => cardTexture(name, rolesKey.split('|'), photoUrl), [name, rolesKey, photoUrl])
+  useEffect(() => () => {
+    texture.userData.disposed = true
+    texture.dispose()
+  }, [texture])
+  const rope = useMemo(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(), [])
   const { camera } = useThree()
   const tmp = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
 
@@ -127,6 +133,8 @@ function Band({ props }: { props: LanyardProps }) {
             ;(e.target as Element).setPointerCapture(e.pointerId)
             setDragged(new THREE.Vector3().copy(e.point).sub(new THREE.Vector3().copy(card.current!.translation() as THREE.Vector3)))
           }}
+          onPointerCancel={() => setDragged(false)}
+          onLostPointerCapture={() => setDragged(false)}
           onPointerUp={(e) => {
             ;(e.target as Element).releasePointerCapture(e.pointerId)
             setDragged(false)
@@ -138,7 +146,7 @@ function Band({ props }: { props: LanyardProps }) {
       {[0, 1, 2, 3].map((i) => (
         <mesh key={i} ref={(m) => void (segs.current[i] = m)}>
           <cylinderGeometry args={[0.04, 0.04, 1, 8]} />
-          <meshStandardMaterial color="#2F68E8" />
+          <meshStandardMaterial color={rope} />
         </mesh>
       ))}
     </>
