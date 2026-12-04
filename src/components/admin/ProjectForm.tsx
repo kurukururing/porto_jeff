@@ -56,7 +56,7 @@ export function ProjectForm({ action, skills, project, skillIds = [] }: Props) {
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
-    const check = projectSchema.safeParse({ ...projectFromForm(fd), cover_url: p?.cover_url ?? undefined })
+    const check = projectSchema.safeParse({ ...projectFromForm(fd), cover_url: p?.cover_url, cover_alt: p?.cover_alt })
     if (!check.success) return setClientErrors(z.flattenError(check.error).fieldErrors as Errors)
     setClientErrors({})
     startTransition(() => dispatch(fd))
@@ -149,9 +149,6 @@ export function ProjectForm({ action, skills, project, skillIds = [] }: Props) {
             <Input {...common(k)} type="url" placeholder="https://" defaultValue={p?.[k] ?? ''} />
           </Field>
         ))}
-        <Field name="cover_alt" label="Teks alt cover" errors={errors}>
-          <Input {...common('cover_alt')} defaultValue={p?.cover_alt ?? ''} />
-        </Field>
       </div>
 
       <fieldset className="grid gap-3">

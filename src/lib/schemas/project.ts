@@ -43,7 +43,8 @@ export const projectSchema = z
     github_url: httpsUrl,
     demo_url: httpsUrl,
     figma_url: httpsUrl,
-    cover_url: httpsUrl.optional(),
+    // server-set from storage (http on local), so not validated as https and never read from the form
+    cover_url: z.string().nullish(),
     cover_alt: text(200),
     skill_ids: z.array(z.string().uuid()).default([]),
   })
@@ -55,6 +56,7 @@ export type ProjectData = z.output<typeof projectSchema>
 /** Same shape for client and server: FormData -> raw object for projectSchema. */
 export function projectFromForm(fd: FormData): Record<string, unknown> {
   const o: Record<string, unknown> = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'))
+  delete o.cover_url
   o.featured = fd.get('featured') === 'on'
   o.skill_ids = fd.getAll('skill_ids')
   return o

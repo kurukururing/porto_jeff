@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     // Next blocks private IPs for the optimizer; only the local Supabase needs this.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
   },
+  // Server actions default to 1 MB; admin uploads go through them (5 MB CV + multipart overhead).
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
