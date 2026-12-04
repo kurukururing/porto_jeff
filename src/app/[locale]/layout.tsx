@@ -2,10 +2,14 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { locale as rootLocale } from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
+import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
 import { Providers } from '@/components/providers'
 import { routing } from '@/i18n/routing'
+import { getProfile } from '@/lib/content/profile'
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import { fontVars } from '../fonts'
 import '../globals.css'
 
@@ -22,6 +26,8 @@ export function generateStaticParams() {
 export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'>) {
   const locale = await rootLocale()
   if (!hasLocale(routing.locales, locale)) notFound()
+  const [t, profile] = await Promise.all([getTranslations('whatsapp'), getProfile()])
+  const waUrl = buildWhatsAppUrl(profile?.whatsapp, t('greeting'))
   return (
     <html lang={locale} suppressHydrationWarning className={`${fontVars} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
@@ -30,6 +36,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
             <Navbar />
             {children}
             <Footer />
+            {waUrl && <WhatsAppButton href={waUrl} label={t('label')} />}
           </Providers>
         </NextIntlClientProvider>
       </body>

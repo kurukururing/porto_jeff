@@ -136,6 +136,10 @@
       "learning": "Learnings"
     }
   },
+  "whatsapp": {
+    "label": "Chat on WhatsApp",
+    "greeting": "Hello Gregorius, I saw your portfolio and would like to talk."
+  },
   "meta": {
     "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
     "description": "Portfolio of Gregorius Frederick Jefferson: full stack projects, UI/UX case studies, and experience."

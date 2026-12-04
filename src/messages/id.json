@@ -136,6 +136,10 @@
       "learning": "Pembelajaran"
     }
   },
+  "whatsapp": {
+    "label": "Chat via WhatsApp",
+    "greeting": "Halo Gregorius, saya melihat portofolio Anda dan ingin berdiskusi."
+  },
   "meta": {
     "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
     "description": "Portofolio Gregorius Frederick Jefferson: proyek full stack, studi kasus UI/UX, dan pengalaman."
