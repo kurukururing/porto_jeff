@@ -157,11 +157,11 @@ export async function removeProjectImage(id: string): Promise<ProjectResult> {
 }
 
 /** ids in desired order; sort_order = position. */
-export async function reorderProjectImages(ids: string[]): Promise<ProjectResult> {
+export async function reorderProjectImages(projectId: string, ids: string[]): Promise<ProjectResult> {
   await requireAdmin()
-  if (!z.array(uuid).safeParse(ids).success) return fail('Daftar tidak valid')
+  if (!uuid.safeParse(projectId).success || !z.array(uuid).safeParse(ids).success) return fail('Daftar tidak valid')
   const supabase = await createServerClient()
-  const results = await Promise.all(ids.map((id, i) => supabase.from('project_images').update({ sort_order: i }).eq('id', id)))
+  const results = await Promise.all(ids.map((id, i) => supabase.from('project_images').update({ sort_order: i }).eq('id', id).eq('project_id', projectId)))
   const err = results.find((r) => r.error)?.error
   if (err) return fail(`Gagal mengurutkan: ${err.message}`)
   invalidate()
@@ -181,12 +181,16 @@ export async function saveProjectSections(projectId: string, sections: { kind: s
     .filter((s) => s.body_id || s.body_en)
     .map((s) => ({ project_id: projectId, kind: s.kind as (typeof SECTION_ORDER)[number], body_id: s.body_id, body_en: s.body_en || null, sort_order: SECTION_ORDER.indexOf(s.kind as (typeof SECTION_ORDER)[number]) }))
   const supabase = await createServerClient()
-  // shortcut: delete then insert, not one transaction; use an RPC if partial failure matters.
-  const del = await supabase.from('project_sections').delete().eq('project_id', projectId)
-  if (del.error) return fail(`Gagal menyimpan: ${del.error.message}`)
+  // Insert first, then delete the old ids: a failed insert leaves the stored case study intact.
+  const { data: old, error: readErr } = await supabase.from('project_sections').select('id').eq('project_id', projectId)
+  if (readErr) return fail(`Gagal menyimpan: ${readErr.message}`)
   if (rows.length) {
     const ins = await supabase.from('project_sections').insert(rows)
     if (ins.error) return fail(`Gagal menyimpan: ${ins.error.message}`)
+  }
+  if (old.length) {
+    const del = await supabase.from('project_sections').delete().in('id', old.map((o) => o.id))
+    if (del.error) return fail(`Gagal menyimpan: ${del.error.message}`)
   }
   invalidate()
   return { ok: true }

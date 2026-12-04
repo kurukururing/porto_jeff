@@ -25,7 +25,7 @@ export function ProjectImagesEditor({ projectId, images }: { projectId: string; 
   function move(i: number, d: -1 | 1) {
     const ids = images.map((x) => x.id)
     ;[ids[i], ids[i + d]] = [ids[i + d], ids[i]]
-    run(() => reorderProjectImages(ids))
+    run(() => reorderProjectImages(projectId, ids))
   }
 
   return (
