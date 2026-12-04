@@ -12,16 +12,19 @@ test('About renders a Supabase Storage photo', async ({ page }) => {
   const up = await db.storage.from('media').upload(path, PNG, { contentType: 'image/png' })
   expect(up.error).toBeNull()
   const url = db.storage.from('media').getPublicUrl(path).data.publicUrl
+  const { data: orig } = await db.from('profile').select('photo_url, photo_alt').eq('id', 1).single()
+  const alt = `about-photo-${Date.now()}`
   try {
-    await db.from('profile').update({ photo_url: url }).eq('id', 1)
+    await db.from('profile').update({ photo_url: url, photo_alt: alt }).eq('id', 1)
     const img = page.locator('#about img')
     // profile is cached up to 60 s (CONTENT_LIFE)
     await expect(async () => {
       await page.goto('/id', { waitUntil: 'networkidle' })
-      await expect(img).toHaveAttribute('alt', '[Foto 4:5]', { timeout: 1000 })
+      await expect(img).toHaveAttribute('alt', alt, { timeout: 1000 })
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { timeout: 3000 }).toBe(true)
     }).toPass({ timeout: 90_000, intervals: [2000] })
   } finally {
-    await db.from('profile').update({ photo_url: null }).eq('id', 1)
+    await db.from('profile').update({ photo_url: orig?.photo_url ?? null, photo_alt: orig?.photo_alt ?? null }).eq('id', 1)
     await db.storage.from('media').remove([path])
   }
 })
