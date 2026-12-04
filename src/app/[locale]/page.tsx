@@ -3,6 +3,7 @@ import { About } from '@/components/sections/About'
 import { Credentials } from '@/components/sections/Credentials'
 import { Experience } from '@/components/sections/Experience'
 import { Hero } from '@/components/sections/Hero'
+import { Projects } from '@/components/sections/Projects'
 import { Skills } from '@/components/sections/Skills'
 import type { Locale } from '@/lib/i18n-field'
 import { Section } from '@/components/common/Section'
@@ -20,7 +21,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
       <Hero locale={locale as Locale} />
       <About locale={locale as Locale} />
       <Skills />
-      {placeholder(t, 'projects', 'projects')}
+      <Projects locale={locale as Locale} />
       {placeholder(t, 'case-studies', 'caseStudies')}
       <Experience locale={locale as Locale} />
       <Credentials />

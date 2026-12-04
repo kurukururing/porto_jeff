@@ -48,7 +48,18 @@
     },
     "projects": {
       "label": "Projects",
-      "title": "Selected work"
+      "title": "Selected work",
+      "filterLabel": "Filter projects",
+      "filters": {
+        "all": "All",
+        "fullstack": "Full Stack",
+        "uiux": "UI/UX"
+      },
+      "searchLabel": "Search projects",
+      "searchPlaceholder": "Search title or tech",
+      "empty": "No matching projects.",
+      "reset": "Reset filter",
+      "coverPlaceholder": "[Cover 16:10]"
     },
     "caseStudies": {
       "label": "Case studies",

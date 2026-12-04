@@ -48,7 +48,18 @@
     },
     "projects": {
       "label": "Project",
-      "title": "Karya pilihan"
+      "title": "Karya pilihan",
+      "filterLabel": "Filter project",
+      "filters": {
+        "all": "Semua",
+        "fullstack": "Full Stack",
+        "uiux": "UI/UX"
+      },
+      "searchLabel": "Cari project",
+      "searchPlaceholder": "Cari judul atau teknologi",
+      "empty": "Tidak ada project yang cocok.",
+      "reset": "Reset filter",
+      "coverPlaceholder": "[Cover 16:10]"
     },
     "caseStudies": {
       "label": "Studi kasus",
