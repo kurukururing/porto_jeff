@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Marquee } from '@/components/effects/Marquee'
 import { Section } from '@/components/common/Section'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { getSkills, SKILL_CATEGORIES } from '@/lib/content/skills'
@@ -41,6 +42,7 @@ export async function Skills() {
           )
         })}
       </div>
+      <Marquee items={skills.map((s) => s.name)} />
     </Section>
   )
 }
