@@ -171,10 +171,62 @@
 /* Scroll reveal: Reveal.tsx sets data-reveal only after hydration, so SSR/no-JS content stays visible. */
 [data-reveal='hidden'] {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(24px);
+  filter: blur(6px);
 }
 [data-reveal='shown'] {
-  transition: opacity 600ms var(--ease-brand), transform 600ms var(--ease-brand);
+  transition: opacity 700ms var(--ease-brand), transform 700ms var(--ease-brand), filter 700ms var(--ease-brand);
+}
+/* Section headings: the wrapper stays put, each word rises in with a stagger. */
+[data-words][data-reveal='hidden'] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+[data-words] .word {
+  display: inline-block;
+}
+[data-words][data-reveal='hidden'] .word {
+  opacity: 0;
+  transform: translateY(0.5em);
+  filter: blur(6px);
+}
+[data-words][data-reveal='shown'] .word {
+  transition: opacity 700ms var(--ease-brand), transform 700ms var(--ease-brand), filter 700ms var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Pointer-driven effects: variables come from PointerEffects.tsx; only fine pointers without reduced motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-tilt] {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
+  }
+  [data-tilt]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms var(--ease-brand);
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--foreground) 10%, transparent), transparent 65%);
+  }
+  [data-tilt]:hover::after {
+    opacity: 1;
+  }
+  [data-magnetic] {
+    transform: translate(var(--tx, 0px), var(--ty, 0px));
+    transition: transform 250ms var(--ease-brand), scale 120ms var(--ease-brand), background-color 150ms, opacity 150ms;
+  }
+}
+/* Press feedback (any pointer, still off under reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-magnetic]:active,
+  [data-slot='button']:active:not(:disabled) {
+    scale: 0.98;
+  }
 }
 
 /* Scroll-driven effects: Chromium-class browsers only, never under reduced motion; elsewhere the plain layout stays. */
@@ -221,10 +273,12 @@
 
 @media print {
   [data-reveal],
+  [data-words] .word,
   .parallax,
   .stack-card > * {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
     animation: none !important;
   }
   .stack-card {

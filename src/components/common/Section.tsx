@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { Reveal } from '@/components/effects/Reveal'
 import { sectionMode } from '@/lib/section-visibility'
 import { Placeholder } from './Placeholder'
 
@@ -18,7 +19,16 @@ export function Section({ id, label, title, isEmpty, placeholder, children }: Pr
     <section id={id} className="scroll-mt-24">
       <div className="mx-auto max-w-[1120px] px-6 py-section">
         <p className="font-mono text-label uppercase text-brand-text">{label}</p>
-        <h2 className="mt-4 font-display text-h2 italic">{title}</h2>
+        <Reveal words className="mt-4">
+          <h2 className="font-display text-h2 italic">
+            {title.split(' ').map((w, i) => (
+              <span key={i}>
+                {i > 0 && ' '}
+                <span className="word" style={{ '--i': Math.min(i, 8) } as CSSProperties}>{w}</span>
+              </span>
+            ))}
+          </h2>
+        </Reveal>
         <div className="mt-10">
           {mode === 'placeholder' ? (
             <Placeholder label={placeholder?.label ?? `[${title}]`} compact />

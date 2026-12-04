@@ -13,7 +13,7 @@ const ITEMS = ['about', 'skills', 'projects', 'experience', 'contact'] as const
 export function Navbar() {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
-  const link = 'rounded-pill px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 ease-brand hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+  const link = 'relative rounded-pill px-3 py-2 after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-brand hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none text-sm text-muted-foreground transition-colors duration-150 ease-brand hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
       <nav
@@ -36,6 +36,7 @@ export function Navbar() {
           <LocaleToggle label={t('common.language')} />
           <ThemeToggle label={t('common.theme')} />
           <Link
+            data-magnetic
             href="/#contact"
             className="hidden h-10 items-center rounded-pill bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-brand hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex"
           >

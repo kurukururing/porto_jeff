@@ -26,7 +26,7 @@ export async function Hero({ locale }: { locale: Locale }) {
         <p className="mt-2 text-sm text-muted-foreground">{profile.campus}</p>
         <p className="mt-4 max-w-prose text-muted-foreground">{pick(profile, 'bio', locale)}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/#projects" className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
+          <Link href="/#projects" data-magnetic className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
             {t('ctaProjects')}
           </Link>
           {profile.cv_url && (

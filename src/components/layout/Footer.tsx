@@ -24,6 +24,7 @@ export async function Footer() {
         <h2 className="mt-4 max-w-[16ch] text-balance font-display text-hero italic">{t('headline')}</h2>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
+            data-magnetic
             href="/#contact"
             className="inline-flex h-12 items-center whitespace-nowrap rounded-pill bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-brand hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >

@@ -1,19 +1,10 @@
-'use client'
-
 import type { ReactNode } from 'react'
-import { useReducedMotion } from '@/lib/use-reduced-motion'
 
-// Pointer-follow radial highlight via --mx/--my; lift + glow are CSS (hover / focus-within), off under reduced motion.
+// Pointer-follow radial highlight: [data-spot] is fed --mx/--my by PointerEffects; lift + glow are CSS, off under reduced motion.
 export function GlowCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const reduced = useReducedMotion()
   return (
     <div
-      onPointerMove={(e) => {
-        if (reduced || e.pointerType === 'touch') return
-        const r = e.currentTarget.getBoundingClientRect()
-        e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-        e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
-      }}
+      data-spot
       className={`group/glow relative overflow-hidden rounded-card border border-border bg-card transition-[transform,border-color] duration-300 ease-brand focus-within:border-primary hover:border-primary motion-safe:focus-within:-translate-y-1 motion-safe:hover:-translate-y-1 ${className}`}
     >
       <div

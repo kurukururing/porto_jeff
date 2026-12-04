@@ -13,7 +13,7 @@ export function CredentialGrid({ items, verifyLabel, placeholderLabel }: { items
     <>
       <ul className="grid gap-6 lg:grid-cols-3">
         {items.map((c, i) => (
-          <li key={c.id} className="flex flex-col rounded-card border border-border bg-card p-4">
+          <li key={c.id} data-tilt className="flex flex-col rounded-card border border-border bg-card p-4">
             <button type="button" onClick={() => setOpen(i)} className="flex-1 rounded-input text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
               {c.src ? (
                 <Image src={c.src} alt="" width={480} height={360} className="aspect-[4/3] w-full rounded-input object-cover" />
