@@ -25,7 +25,8 @@
     "about": {
       "label": "About",
       "title": "About me",
-      "photoPlaceholder": "[Photo 4:5]"
+      "photoPlaceholder": "[Photo 4:5]",
+      "reveal": { "caption": "Move to compare the UI with its code.", "slider": "UI and code reveal position", "showCode": "View code", "showUi": "View UI" }
     },
     "skills": {
       "label": "Skills",

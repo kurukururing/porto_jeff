@@ -31,8 +31,8 @@ export async function Projects({ locale }: { locale: Locale }) {
           <div>
             <div className="h-11" />
             <ul className="mt-8 grid grid-flow-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {items.map((i) => (
-                <ProjectCard key={i.slug} item={i} coverPlaceholder={cover} />
+              {items.map((i, n) => (
+                <ProjectCard key={i.slug} item={i} coverPlaceholder={cover} index={n} />
               ))}
             </ul>
           </div>

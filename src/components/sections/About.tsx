@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server'
 import { Placeholder } from '@/components/common/Placeholder'
 import { Section } from '@/components/common/Section'
 import { StatCard } from '@/components/common/StatCard'
+import { Reveal } from '@/components/effects/Reveal'
+import { UiCodeReveal } from '@/components/effects/UiCodeReveal'
 import { getProfile, type ProfileStat } from '@/lib/content/profile'
 import { pick, type Locale } from '@/lib/i18n-field'
 
@@ -34,13 +36,18 @@ export async function About({ locale }: { locale: Locale }) {
           <div>
             <p className="max-w-prose text-lg">{bio}</p>
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {stats.slice(0, 3).map((s) => (
-                <StatCard key={s.label_id} value={s.value} label={pick(s, 'label', locale)} />
+              {stats.slice(0, 3).map((s, n) => (
+                <Reveal key={s.label_id} index={n}>
+                  <StatCard value={s.value} label={pick(s, 'label', locale)} />
+                </Reveal>
               ))}
             </div>
           </div>
         </div>
       )}
+      <UiCodeReveal
+        labels={{ caption: t('reveal.caption'), slider: t('reveal.slider'), showCode: t('reveal.showCode'), showUi: t('reveal.showUi') }}
+      />
     </Section>
   )
 }

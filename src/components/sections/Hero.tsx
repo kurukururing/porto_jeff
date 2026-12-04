@@ -36,7 +36,7 @@ export async function Hero({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="hidden lg:block">
-        <HeroVisual name={profile.name} roles={roles} label={t('cardLabel')} />
+        <HeroVisual name={profile.name} roles={roles} label={t('cardLabel')} photoUrl={profile.photo_url} />
       </div>
     </section>
   )

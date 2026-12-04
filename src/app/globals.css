@@ -153,3 +153,67 @@
     display: none;
   }
 }
+
+/* Scroll reveal: Reveal.tsx sets data-reveal only after hydration, so SSR/no-JS content stays visible. */
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal='shown'] {
+  transition: opacity 600ms var(--ease-brand), transform 600ms var(--ease-brand);
+}
+
+/* Scroll-driven effects: Chromium-class browsers only, never under reduced motion; elsewhere the plain layout stays. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+  }
+  /* pinned cards only where a card fits under the offset; otherwise its lower part would hide under the next one */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 700px) {
+    .stack-card {
+      position: sticky;
+      top: calc(6rem + var(--i, 0) * 12px);
+    }
+    .stack-card > * {
+      animation: stack-settle linear both;
+      animation-timeline: view();
+      animation-range: exit -20% exit 40%;
+    }
+  }
+}
+@keyframes parallax {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: translateY(-16px);
+  }
+}
+@keyframes stack-settle {
+  to {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media print {
+  [data-reveal],
+  .parallax,
+  .stack-card > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .stack-card {
+    position: static !important;
+  }
+}
