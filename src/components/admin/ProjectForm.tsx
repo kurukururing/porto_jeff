@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useState, useTransition } from 'react'
 import { z } from 'zod'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -19,7 +19,7 @@ import type { Database } from '@/lib/supabase/database.types'
 type Project = Database['public']['Tables']['projects']['Row']
 type Errors = Record<string, string[]>
 type Props = {
-  action: (prev: ProjectResult | null, fd: FormData) => Promise<ProjectResult>
+  action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>
   skills: { id: string; name: string }[]
   project?: Project
   skillIds?: string[]

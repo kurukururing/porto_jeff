@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-type Props = { title: string; action: () => Promise<ProjectResult>; noun?: string; detail?: string }
+type Props = { title: string; action: () => Promise<ActionResult>; noun?: string; detail?: string }
 
 export function ConfirmDelete({ title, action, noun = 'project', detail = 'beserta studi kasus dan gambarnya' }: Props) {
   const [error, setError] = useState<string>()

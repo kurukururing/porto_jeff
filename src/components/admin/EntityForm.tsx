@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -18,7 +18,7 @@ export type FieldDef = {
   value?: string | number | null
   hint?: string
 }
-type Action = (prev: ProjectResult | null, fd: FormData) => Promise<ProjectResult>
+type Action = (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>
 type Props = { fields: FieldDef[]; action: Action; submitLabel?: string; savedMessage?: string; onSaved?: () => void }
 
 /** Server-validated form driven by a field list; the server returns fieldErrors keyed by field name. */

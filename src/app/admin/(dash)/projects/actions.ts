@@ -2,14 +2,13 @@
 
 import { revalidatePath, updateTag } from 'next/cache'
 import { z } from 'zod'
+import { type ActionResult, fail, uuid } from '@/lib/action-result'
 import { requireAdmin } from '@/lib/auth'
 import { TAGS } from '@/lib/content/tags'
 import { projectFromForm, projectSchema } from '@/lib/schemas/project'
 import { SECTION_ORDER } from '@/lib/content/projects'
 import { createServerClient } from '@/lib/supabase/server'
-import { removeUploads, uploadImage } from '@/lib/upload'
-
-export type ProjectResult = { ok: true } | { ok: false; fieldErrors: Record<string, string[]>; formError?: string }
+import { removeUploads, replaceImage, uploadImage } from '@/lib/upload'
 
 // updateTag (not revalidateTag): read-your-writes, so public pages reflect the change on the next request.
 function invalidate() {
@@ -17,10 +16,7 @@ function invalidate() {
   revalidatePath('/[locale]/projects/[slug]', 'page')
 }
 
-const uuid = z.string().uuid()
-const fail = (formError: string): ProjectResult => ({ ok: false, fieldErrors: {}, formError })
-
-async function save(id: string | null, fd: FormData): Promise<ProjectResult> {
+async function save(id: string | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
   const supabase = await createServerClient()
   const raw = projectFromForm(fd)
@@ -39,12 +35,13 @@ async function save(id: string | null, fd: FormData): Promise<ProjectResult> {
   delete (row as { cover_alt?: unknown }).cover_alt
 
   const res = id
-    ? await supabase.from('projects').update(row).eq('id', id).select('id').single()
+    ? await supabase.from('projects').update(row).eq('id', id).select('id').maybeSingle()
     : await supabase.from('projects').insert(row).select('id').single()
   if (res.error) {
     if (res.error.code === '23505') return { ok: false, fieldErrors: { slug: ['Slug sudah dipakai'] } }
     return fail(`Gagal menyimpan: ${res.error.message}`)
   }
+  if (!res.data) return fail('Data tidak ditemukan')
   // shortcut: skills are replaced in two calls, not one transaction; use an RPC if partial failure matters.
   const pid = res.data.id
   const del = await supabase.from('project_skills').delete().eq('project_id', pid)
@@ -57,15 +54,15 @@ async function save(id: string | null, fd: FormData): Promise<ProjectResult> {
   return { ok: true }
 }
 
-export async function createProject(_: ProjectResult | null, fd: FormData) {
+export async function createProject(_: ActionResult | null, fd: FormData) {
   return save(null, fd)
 }
 
-export async function updateProject(id: string, _: ProjectResult | null, fd: FormData) {
+export async function updateProject(id: string, _: ActionResult | null, fd: FormData) {
   return save(id, fd)
 }
 
-export async function deleteProject(id: string): Promise<ProjectResult> {
+export async function deleteProject(id: string): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(id).success) return fail('ID tidak valid')
   const supabase = await createServerClient()
@@ -77,17 +74,18 @@ export async function deleteProject(id: string): Promise<ProjectResult> {
   return { ok: true }
 }
 
-export async function setFeatured(id: string, featured: boolean): Promise<ProjectResult> {
+export async function setFeatured(id: string, featured: boolean): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(id).success) return fail('ID tidak valid')
-  const { error } = await (await createServerClient()).from('projects').update({ featured }).eq('id', id)
+  const { data, error } = await (await createServerClient()).from('projects').update({ featured }).eq('id', id).select('id')
   if (error) return fail(`Gagal memperbarui: ${error.message}`)
+  if (!data.length) return fail('Data tidak ditemukan')
   invalidate()
   return { ok: true }
 }
 
 /** ids in desired order; sort_order = position. */
-export async function reorderProjects(ids: string[]): Promise<ProjectResult> {
+export async function reorderProjects(ids: string[]): Promise<ActionResult> {
   await requireAdmin()
   if (!z.array(z.string().uuid()).safeParse(ids).success) return fail('Daftar tidak valid')
   const supabase = await createServerClient()
@@ -98,24 +96,15 @@ export async function reorderProjects(ids: string[]): Promise<ProjectResult> {
   return { ok: true }
 }
 
-export async function setProjectCover(projectId: string, _: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
+export async function setProjectCover(projectId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(projectId).success) return fail('ID tidak valid')
-  const up = await uploadImage(fd)
-  if (!('url' in up)) return up
-  const supabase = await createServerClient()
-  const { data: old } = await supabase.from('projects').select('cover_url').eq('id', projectId).maybeSingle()
-  const { error } = await supabase.from('projects').update({ cover_url: up.url, cover_alt: up.alt }).eq('id', projectId)
-  if (error) {
-    await removeUploads('media', [up.url])
-    return fail(`Gagal menyimpan cover: ${error.message}`)
-  }
-  await removeUploads('media', [old?.cover_url])
-  invalidate()
-  return { ok: true }
+  const r = await replaceImage({ table: 'projects', id: projectId, urlCol: 'cover_url', altCol: 'cover_alt', fd, label: 'cover' })
+  if (r.ok) invalidate()
+  return r
 }
 
-export async function addProjectImage(projectId: string, _: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
+export async function addProjectImage(projectId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(projectId).success) return fail('ID tidak valid')
   const up = await uploadImage(fd)
@@ -131,7 +120,7 @@ export async function addProjectImage(projectId: string, _: ProjectResult | null
   return { ok: true }
 }
 
-export async function removeProjectImage(id: string): Promise<ProjectResult> {
+export async function removeProjectImage(id: string): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(id).success) return fail('ID tidak valid')
   const supabase = await createServerClient()
@@ -143,7 +132,7 @@ export async function removeProjectImage(id: string): Promise<ProjectResult> {
 }
 
 /** ids in desired order; sort_order = position. */
-export async function reorderProjectImages(projectId: string, ids: string[]): Promise<ProjectResult> {
+export async function reorderProjectImages(projectId: string, ids: string[]): Promise<ActionResult> {
   await requireAdmin()
   if (!uuid.safeParse(projectId).success || !z.array(uuid).safeParse(ids).success) return fail('Daftar tidak valid')
   const supabase = await createServerClient()
@@ -159,7 +148,7 @@ const sectionsSchema = z.array(
 )
 
 /** Replace-all; sections with blank ID and EN bodies are not stored. */
-export async function saveProjectSections(projectId: string, sections: { kind: string; body_id: string; body_en: string }[]): Promise<ProjectResult> {
+export async function saveProjectSections(projectId: string, sections: { kind: string; body_id: string; body_en: string }[]): Promise<ActionResult> {
   await requireAdmin()
   const parsed = sectionsSchema.safeParse(sections)
   if (!uuid.safeParse(projectId).success || !parsed.success) return fail('Data tidak valid')

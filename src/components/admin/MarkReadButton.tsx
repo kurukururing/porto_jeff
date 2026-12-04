@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
 import { Button } from '@/components/ui/button'
 
-type Props = { read: boolean; action: (read: boolean) => Promise<ProjectResult> }
+type Props = { read: boolean; action: (read: boolean) => Promise<ActionResult> }
 
 export function MarkReadButton({ read, action }: Props) {
   const [error, setError] = useState<string>()

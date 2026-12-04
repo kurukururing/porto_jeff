@@ -2,13 +2,13 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { uploadMessage, validateUpload } from '@/lib/upload-rules'
 
-type Props = { label: string; action: (prev: ProjectResult | null, fd: FormData) => Promise<ProjectResult>; currentUrl?: string | null; currentAlt?: string | null }
+type Props = { label: string; action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>; currentUrl?: string | null; currentAlt?: string | null }
 
 export function ImageUpload({ label, action, currentUrl, currentAlt }: Props) {
   const router = useRouter()
