@@ -92,7 +92,17 @@
       "emailField": "Email",
       "message": "Message",
       "send": "Send message",
-      "socials": "Socials"
+      "socials": "Socials",
+      "sending": "Sending...",
+      "success": "Thank you, your message was sent. I will reply soon.",
+      "rateLimited": "Too many messages. Please try again in 10 minutes.",
+      "serverError": "Could not send your message. Please try again later.",
+      "errors": {
+        "required": "This field is required",
+        "email": "Enter a valid email",
+        "tooShort": "Message must be at least 10 characters",
+        "tooLong": "Too long"
+      }
     }
   },
   "lightbox": {
@@ -125,6 +135,10 @@
       "result": "Outcome",
       "learning": "Learnings"
     }
+  },
+  "whatsapp": {
+    "label": "Chat on WhatsApp",
+    "greeting": "Hello Gregorius, I saw your portfolio and would like to talk."
   },
   "meta": {
     "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",

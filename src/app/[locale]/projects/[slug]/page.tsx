@@ -8,7 +8,9 @@ import { pick, type Locale } from '@/lib/i18n-field'
 
 export async function generateStaticParams() {
   const projects = await getProjects()
-  return routing.locales.flatMap((locale) => projects.map((p) => ({ locale, slug: p.slug })))
+  // Cache Components requires ≥1 param; an empty DB (fresh production) gets a placeholder slug that renders 404.
+  const slugs = projects.length ? projects.map((p) => p.slug) : ['_']
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/projects/[slug]'>): Promise<Metadata> {

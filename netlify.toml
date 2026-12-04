@@ -1,0 +1,6 @@
+# Netlify auto-detects Next.js 16 (OpenNext adapter); no plugin needed.
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
