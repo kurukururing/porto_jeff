@@ -17,7 +17,10 @@ export const profileSchema = z.object({
     .regex(/^(62\d{8,13})?$/, 'Format 62xxxxxxxxxx (tanpa + atau 0)')
     .transform((v) => v || null),
   socials: z.object({ github: social, linkedin: social, instagram: social }),
-  stats: z.array(z.object({ value: z.string().trim().max(20), label_id: z.string().trim().max(60), label_en: text(60) })).max(3),
+  // exactly 3: the public About shows three stat cards, so each needs a value and an ID label
+  stats: z
+    .array(z.object({ value: z.string().trim().min(1, 'Wajib diisi').max(20), label_id: z.string().trim().min(1, 'Wajib diisi').max(60), label_en: text(60) }))
+    .length(3),
 })
 
 /** FormData -> raw object for profileSchema (flat stat1_value… / social_github fields). */

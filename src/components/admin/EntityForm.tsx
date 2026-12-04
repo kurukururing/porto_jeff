@@ -39,7 +39,14 @@ export function EntityForm({ fields, action, submitLabel = 'Simpan', savedMessag
         setErrors({})
         router.refresh()
         onSaved?.()
-      } else setErrors({ ...Object.fromEntries(Object.entries(r.fieldErrors).map(([k, v]) => [k, v[0]])), ...(r.formError ? { form: r.formError } : {}) })
+      } else {
+        const known = new Set(fields.map((f) => f.name))
+        const entries = Object.entries(r.fieldErrors)
+        // errors for keys with no rendered field must not vanish: show them in the form-level slot
+        const orphan = entries.filter(([k]) => !known.has(k)).map(([k, v]) => `${k}: ${v[0]}`)
+        const form = [r.formError, ...orphan].filter(Boolean).join('; ')
+        setErrors({ ...Object.fromEntries(entries.filter(([k]) => known.has(k)).map(([k, v]) => [k, v[0]])), ...(form ? { form } : {}) })
+      }
     })
   }
 

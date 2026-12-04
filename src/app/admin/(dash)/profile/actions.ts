@@ -1,7 +1,6 @@
 'use server'
 
 import { updateTag } from 'next/cache'
-import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth'
 import { TAGS } from '@/lib/content/tags'
 import { profileFromForm, profileSchema } from '@/lib/schemas/profile'
@@ -16,10 +15,14 @@ export async function saveProfile(_: ProjectResult | null, fd: FormData): Promis
   await requireAdmin()
   const parsed = profileSchema.safeParse(profileFromForm(fd))
   if (!parsed.success) {
-    const flat = z.flattenError(parsed.error).fieldErrors as Record<string, string[]>
-    // surface nested socials errors on their inputs (social_github…) instead of a generic key
-    const nested = Object.fromEntries(parsed.error.issues.filter((i) => i.path[0] === 'socials').map((i) => [`social_${String(i.path[1])}`, [i.message]]))
-    return { ok: false, fieldErrors: { ...flat, ...nested } }
+    // nested paths map to the flat form fields: socials.github -> social_github, stats.0.value -> stat1_value
+    const fieldErrors: Record<string, string[]> = {}
+    for (const i of parsed.error.issues) {
+      const [a, b, c] = i.path
+      const key = a === 'socials' ? `social_${String(b)}` : a === 'stats' ? (typeof b === 'number' ? `stat${b + 1}_${String(c)}` : 'stats') : String(a)
+      ;(fieldErrors[key] ??= []).push(i.message)
+    }
+    return { ok: false, fieldErrors }
   }
   const { error } = await (await createServerClient()).from('profile').update(parsed.data).eq('id', 1)
   if (error) return fail(`Gagal menyimpan: ${error.message}`)

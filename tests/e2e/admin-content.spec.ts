@@ -44,6 +44,10 @@ test.describe('admin content', () => {
       await page.getByRole('button', { name: 'Simpan' }).click()
       await expect(page.getByText('Format 62xxxxxxxxxx')).toBeVisible()
       await page.getByLabel('WhatsApp').fill('6281234567890')
+      await page.getByLabel('Statistik 1: nilai').fill('x'.repeat(21))
+      await page.getByRole('button', { name: 'Simpan' }).click()
+      await expect(page.locator('#stat1_value-err')).toBeVisible()
+      await page.getByLabel('Statistik 1: nilai').fill((orig.stats as { value: string }[])[0].value)
       await page.getByRole('button', { name: 'Simpan' }).click()
       await expect(page.getByText('Profil tersimpan')).toBeVisible()
 
@@ -56,7 +60,13 @@ test.describe('admin content', () => {
       await expect(page.locator('#about').getByText(bio)).toBeVisible()
       await expect(page.getByRole('link', { name: 'Unduh CV' }).first()).toHaveAttribute('href', newCv!)
     } finally {
-      await db().from('profile').update({ ...orig, updated_at: undefined }).eq('id', 1)
+      const r = await db().from('profile').update({ ...orig, updated_at: undefined }).eq('id', 1)
+      if (r.error) throw r.error
+      // restored through the service client, so the 60 s public cache must catch up before other specs run
+      await expect(async () => {
+        await page.goto('/id', { waitUntil: 'networkidle' })
+        await expect(page.getByRole('link', { name: 'Unduh CV' }).first()).toHaveAttribute('href', orig.cv_url!, { timeout: 1000 })
+      }).toPass({ timeout: 90_000, intervals: [2000] })
       if (newCv) await db().storage.from('cv').remove([newCv.slice(cvPrefix.length)])
     }
   })
@@ -147,7 +157,14 @@ test.describe('admin content', () => {
         await expect(page.locator('#credentials')).toContainText('[Sertifikat dan pendidikan]', { timeout: 1000 })
       }).toPass({ timeout: 90_000, intervals: [2000] })
     } finally {
-      if (rows?.length) await db().from('credentials').insert(rows)
+      if (rows?.length) {
+        const ins = await db().from('credentials').insert(rows)
+        if (ins.error) throw ins.error
+        await expect(async () => {
+          await page.goto('/id', { waitUntil: 'networkidle' })
+          await expect(page.locator('#credentials')).not.toContainText('[Sertifikat dan pendidikan]', { timeout: 1000 })
+        }).toPass({ timeout: 90_000, intervals: [2000] })
+      }
     }
   })
 })

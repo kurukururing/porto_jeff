@@ -19,6 +19,7 @@ export async function saveSkill(id: string | null, _: ProjectResult | null, fd: 
   const { error } = id ? await supabase.from('skills').update(parsed.data).eq('id', id) : await supabase.from('skills').insert(parsed.data)
   if (error) return error.code === '23505' ? { ok: false, fieldErrors: { name: ['Nama skill sudah ada'] } } : fail(`Gagal menyimpan: ${error.message}`)
   updateTag(TAGS.skills)
+  updateTag(TAGS.projects) // project cards show skill names
   return { ok: true }
 }
 
