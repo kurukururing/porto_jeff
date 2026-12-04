@@ -26,7 +26,7 @@
       "label": "Tentang",
       "title": "Tentang saya",
       "photoPlaceholder": "[Foto 4:5]",
-      "reveal": { "caption": "Geser untuk membandingkan tampilan UI dengan kodenya.", "slider": "Posisi pengungkap UI dan kode", "showCode": "Lihat kode", "showUi": "Lihat UI" }
+      "highlights": { "title": "Sorotan", "spotlight": "Project unggulan", "viewDetail": "Lihat detail", "status": "Terbuka untuk magang & freelance", "cta": "Hubungi saya", "timeLabel": "Waktu setempat", "place": "Surabaya, Indonesia", "learning": "Sedang dipelajari", "learningItems": ["Three.js", "Rust", "Motion design"] }
     },
     "skills": {
       "label": "Keahlian",
