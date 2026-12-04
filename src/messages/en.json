@@ -63,7 +63,8 @@
     },
     "caseStudies": {
       "label": "Case studies",
-      "title": "The process behind the design"
+      "title": "The process behind the design",
+      "read": "Read case study"
     },
     "experience": {
       "label": "Experience",
@@ -90,5 +91,31 @@
     "prev": "Previous image",
     "next": "Next image",
     "close": "Close"
+  },
+  "project": {
+    "home": "Home",
+    "projects": "Projects",
+    "breadcrumb": "Breadcrumb",
+    "back": "Back to projects",
+    "role": "Role",
+    "year": "Year",
+    "tech": "Tech",
+    "github": "GitHub",
+    "demo": "Demo",
+    "figma": "Figma",
+    "figmaEmbed": "Figma prototype",
+    "gallery": "Gallery",
+    "coverPlaceholder": "[Cover 16:10]",
+    "next": "Next project",
+    "sections": {
+      "problem": "Problem",
+      "research": "Research",
+      "persona": "Persona",
+      "flow": "Flow",
+      "wireframe": "Wireframe",
+      "final": "Final design",
+      "result": "Outcome",
+      "learning": "Learnings"
+    }
   }
 }

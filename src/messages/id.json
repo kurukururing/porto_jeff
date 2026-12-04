@@ -63,7 +63,8 @@
     },
     "caseStudies": {
       "label": "Studi kasus",
-      "title": "Proses di balik desain"
+      "title": "Proses di balik desain",
+      "read": "Baca studi kasus"
     },
     "experience": {
       "label": "Pengalaman",
@@ -90,5 +91,31 @@
     "prev": "Gambar sebelumnya",
     "next": "Gambar berikutnya",
     "close": "Tutup"
+  },
+  "project": {
+    "home": "Beranda",
+    "projects": "Project",
+    "breadcrumb": "Breadcrumb",
+    "back": "Kembali ke project",
+    "role": "Peran",
+    "year": "Tahun",
+    "tech": "Teknologi",
+    "github": "GitHub",
+    "demo": "Demo",
+    "figma": "Figma",
+    "figmaEmbed": "Prototipe Figma",
+    "gallery": "Galeri",
+    "coverPlaceholder": "[Cover 16:10]",
+    "next": "Project berikutnya",
+    "sections": {
+      "problem": "Masalah",
+      "research": "Riset",
+      "persona": "Persona",
+      "flow": "Alur",
+      "wireframe": "Wireframe",
+      "final": "Desain akhir",
+      "result": "Hasil",
+      "learning": "Pembelajaran"
+    }
   }
 }
