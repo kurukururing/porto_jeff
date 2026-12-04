@@ -5,3 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Upload (non-Git) deploys don't auto-install the runtime, so declare it; version is left to Netlify.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
