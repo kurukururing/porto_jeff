@@ -25,7 +25,7 @@ export default async function MessagesPage() {
               <article aria-label={`Pesan dari ${m.name}`} className="grid gap-3 rounded-card border border-border bg-card p-4">
                 <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h2 className="font-medium">{m.name}</h2>
-                  <a href={`mailto:${m.email}`} className="text-sm text-brand-text underline focus-visible:outline-2 focus-visible:outline-primary">
+                  <a href={`mailto:${encodeURIComponent(m.email)}`} className="text-sm text-brand-text underline focus-visible:outline-2 focus-visible:outline-primary">
                     {m.email}
                   </a>
                   <time dateTime={m.created_at} className="text-sm text-muted-foreground">

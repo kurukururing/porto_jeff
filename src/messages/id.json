@@ -92,7 +92,17 @@
       "emailField": "Email",
       "message": "Pesan",
       "send": "Kirim pesan",
-      "socials": "Sosial"
+      "socials": "Sosial",
+      "sending": "Mengirim...",
+      "success": "Terima kasih, pesan terkirim. Saya balas secepatnya.",
+      "rateLimited": "Terlalu banyak pesan. Coba lagi dalam 10 menit.",
+      "serverError": "Pesan gagal dikirim. Coba lagi nanti.",
+      "errors": {
+        "required": "Wajib diisi",
+        "email": "Masukkan email yang valid",
+        "tooShort": "Pesan minimal 10 karakter",
+        "tooLong": "Terlalu panjang"
+      }
     }
   },
   "lightbox": {
