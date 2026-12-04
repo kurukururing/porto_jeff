@@ -1,7 +1,7 @@
 'use client'
 
 import { Award, Briefcase, ExternalLink, FolderKanban, LayoutDashboard, LogOut, Mail, Menu, Sparkles, UserRound, X } from 'lucide-react'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Dialog as D } from 'radix-ui'
 import { useCallback, useState } from 'react'
@@ -30,6 +30,12 @@ function Wordmark() {
   )
 }
 
+// instant click feedback while the route is still loading (before aria-current moves)
+function PendingMark() {
+  const { pending } = useLinkStatus()
+  return pending ? <span aria-hidden data-pending className="absolute inset-y-2 left-0 w-0.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /> : null
+}
+
 function Nav({ unread, onNavigate }: { unread: number; onNavigate?: () => void }) {
   const path = usePathname()
   return (
@@ -48,6 +54,7 @@ function Nav({ unread, onNavigate }: { unread: number; onNavigate?: () => void }
             }`}
           >
             {active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />}
+            <PendingMark />
             <Icon className={`size-4 ${active ? 'text-brand-text' : ''}`} aria-hidden />
             {label}
             {href === '/admin/messages' && unread > 0 && (
