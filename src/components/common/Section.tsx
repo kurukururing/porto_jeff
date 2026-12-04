@@ -21,7 +21,7 @@ export function Section({ id, label, title, isEmpty, placeholder, children }: Pr
         <h2 className="mt-4 font-display text-h2 italic">{title}</h2>
         <div className="mt-10">
           {mode === 'placeholder' ? (
-            <Placeholder label={placeholder?.label ?? `[${title}]`} ratio={placeholder?.ratio} />
+            <Placeholder label={placeholder?.label ?? `[${title}]`} compact />
           ) : (
             children
           )}

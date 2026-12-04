@@ -19,7 +19,7 @@ export function RoleRotator({ roles }: { roles: string[] }) {
       {/* grid stacks all roles so the box keeps the widest/tallest size: no layout shift */}
       <span aria-hidden className="inline-grid">
         {roles.map((r, n) => (
-          <span key={r} className={`col-start-1 row-start-1 transition-opacity duration-300 ${n === (reduced ? 0 : i) ? 'opacity-100' : 'opacity-0'}`}>
+          <span key={`${n}-${r}`} className={`col-start-1 row-start-1 transition-opacity duration-300 ${n === (reduced ? 0 : i) ? 'opacity-100' : 'opacity-0'}`}>
             {r}
           </span>
         ))}

@@ -29,8 +29,8 @@ export async function Experience({ locale }: { locale: Locale }) {
                 <p className="mt-3 max-w-prose">{pick(e, 'description', locale)}</p>
                 {bullets.length > 0 && (
                   <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
-                    {bullets.map((b) => (
-                      <li key={b}>{b}</li>
+                    {bullets.map((b, n) => (
+                      <li key={`${n}-${b}`}>{b}</li>
                     ))}
                   </ul>
                 )}

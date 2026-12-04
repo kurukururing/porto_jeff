@@ -1,7 +1,7 @@
 // Client-safe (no server imports): used by the browser for instant feedback and by the server as the real check.
 const RULES = {
   image: { max: 2 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] },
-  cv: { max: 5 * 1024 * 1024, types: ['application/pdf'] },
+  cv: { max: 4 * 1024 * 1024, types: ['application/pdf'] },
 } as const
 
 export type UploadRule = keyof typeof RULES
@@ -16,7 +16,7 @@ export function validateUpload(file: { size: number; type: string }, rule: Uploa
 
 export const uploadMessage = (rule: UploadRule, error: 'too_large' | 'bad_type') =>
   error === 'too_large'
-    ? `Maksimal ${rule === 'image' ? 2 : 5} MB`
+    ? `Maksimal ${rule === 'image' ? 2 : 4} MB`
     : rule === 'image'
       ? 'Format harus JPG, PNG, WEBP, atau AVIF'
       : 'Format harus PDF'
