@@ -5,10 +5,9 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Link } from '@/i18n/navigation'
+import { NAV_ITEMS } from '@/lib/site'
 import { LocaleToggle } from './LocaleToggle'
 import { ThemeToggle } from './ThemeToggle'
-
-const ITEMS = ['about', 'skills', 'projects', 'experience', 'contact'] as const
 
 export function Navbar() {
   const t = useTranslations()
@@ -24,7 +23,7 @@ export function Navbar() {
           GFJ
         </Link>
         <ul className="hidden items-center md:flex">
-          {ITEMS.map((k) => (
+          {NAV_ITEMS.map((k) => (
             <li key={k}>
               <Link href={`/#${k}`} className={link}>
                 {t(`nav.${k}`)}
@@ -56,7 +55,7 @@ export function Navbar() {
               <DialogTitle className="sr-only">{t('nav.menu')}</DialogTitle>
               <DialogDescription className="sr-only">{t('nav.menu')}</DialogDescription>
               <ul className="flex flex-col items-center gap-6">
-                {[...ITEMS].map((k) => (
+                {NAV_ITEMS.map((k) => (
                   <li key={k}>
                     <Link href={`/#${k}`} onClick={() => setOpen(false)} className="font-display text-h2 italic focus-visible:outline-2 focus-visible:outline-ring">
                       {t(`nav.${k}`)}

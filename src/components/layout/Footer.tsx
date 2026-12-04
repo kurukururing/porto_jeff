@@ -1,12 +1,13 @@
 import { cacheLife } from 'next/cache'
 import { getTranslations } from 'next-intl/server'
+import { StatusDot } from '@/components/common/StatusDot'
 import { GlowCard } from '@/components/effects/GlowCard'
 import { LocalClock } from '@/components/effects/LocalClock'
 import { getProfile, type ProfileSocials } from '@/lib/content/profile'
 import { Link } from '@/i18n/navigation'
+import { NAV_ITEMS } from '@/lib/site'
 import { BackToTop, CopyEmail } from './FooterActions'
 
-const ITEMS = ['about', 'skills', 'projects', 'experience', 'contact'] as const
 const link = 'text-muted-foreground transition-colors duration-150 ease-brand hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 const label = 'font-mono text-label uppercase text-muted-foreground'
 
@@ -40,10 +41,7 @@ export async function Footer({ locale }: { locale: string }) {
           <GlowCard>
             <div className="flex flex-col gap-6 p-6 sm:p-8">
               <p className="flex items-center gap-3">
-                <span className="relative flex size-3 shrink-0">
-                  <span aria-hidden className="absolute inline-flex size-full rounded-full bg-primary opacity-60 motion-safe:pointer-fine:animate-ping" />
-                  <span aria-hidden className="relative inline-flex size-3 rounded-full bg-primary" />
-                </span>
+                <StatusDot />
                 <span className="font-heading text-xl">{th('status')}</span>
               </p>
               <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-y border-border py-4">
@@ -68,7 +66,7 @@ export async function Footer({ locale }: { locale: string }) {
           <nav aria-label={t('navLabel')}>
             <p className={label}>{t('navLabel')}</p>
             <ul className="mt-4 space-y-2 text-sm">
-              {ITEMS.map((k, i) => (
+              {NAV_ITEMS.map((k, i) => (
                 <li key={k}>
                   <Link href={`/#${k}`} className={`${link} group inline-flex items-baseline gap-3`}>
                     <span aria-hidden className="font-mono text-label text-brand-text">0{i + 1}</span>

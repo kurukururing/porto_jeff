@@ -1,14 +1,15 @@
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 import { Placeholder } from '@/components/common/Placeholder'
+import { StatusDot } from '@/components/common/StatusDot'
 import { GlowCard } from '@/components/effects/GlowCard'
 import { LocalClock } from '@/components/effects/LocalClock'
 import { Reveal } from '@/components/effects/Reveal'
 import { Link } from '@/i18n/navigation'
 import { getProjects } from '@/lib/content/projects'
 import { pick, type Locale } from '@/lib/i18n-field'
+import { CHIP, PROJECT_CATEGORY } from '@/lib/site'
 
-const CATEGORY = { fullstack: 'Full Stack', uiux: 'UI/UX', both: 'Full Stack · UI/UX' }
 const label = 'font-mono text-label uppercase text-brand-text'
 
 export async function Highlights({ locale }: { locale: Locale }) {
@@ -31,13 +32,13 @@ export async function Highlights({ locale }: { locale: Locale }) {
               </div>
               <div data-testid="spotlight" className="flex flex-1 flex-col gap-3 p-6">
                 <p className={label}>
-                  {t('spotlight')} · {CATEGORY[p.type]}
+                  {t('spotlight')} · {PROJECT_CATEGORY[p.type]}
                 </p>
                 <h4 className="font-display text-3xl italic">{pick(p, 'title', locale)}</h4>
                 <p className="text-muted-foreground">{pick(p, 'summary', locale)}</p>
                 <ul className="flex flex-wrap gap-2">
                   {p.skills.map((s) => (
-                    <li key={s.name} className="rounded-pill border border-border px-3 py-1 font-mono text-label">
+                    <li key={s.name} className={CHIP}>
                       {s.name}
                     </li>
                   ))}
@@ -56,10 +57,7 @@ export async function Highlights({ locale }: { locale: Locale }) {
           <GlowCard className="h-full">
             <div className="flex h-full flex-col items-start gap-4 p-6">
               <p className="flex items-center gap-3">
-                <span className="relative flex size-3">
-                  <span aria-hidden className="absolute inline-flex size-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-                  <span aria-hidden className="relative inline-flex size-3 rounded-full bg-primary" />
-                </span>
+                <StatusDot />
                 <span className="font-heading text-lg">{t('status')}</span>
               </p>
               <a
@@ -86,7 +84,7 @@ export async function Highlights({ locale }: { locale: Locale }) {
               <p className={`${label} mr-2`}>{t('learning')}</p>
               <ul className="flex flex-wrap gap-2">
                 {learning.map((s) => (
-                  <li key={s} className="rounded-pill border border-border px-3 py-1 font-mono text-label">
+                  <li key={s} className={CHIP}>
                     {s}
                   </li>
                 ))}
