@@ -1,8 +1,11 @@
 'use client'
 
+import { Check, Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { saveProjectSections } from '@/app/admin/(dash)/projects/actions'
+import { FieldError } from '@/components/admin/EntityForm'
+import { StatusBadge } from '@/components/admin/ui'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -29,12 +32,16 @@ export function ProjectSectionsEditor({ projectId, sections }: { projectId: stri
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-5xl gap-6">
-      {Object.entries(KINDS).map(([kind, label]) => {
+    <form onSubmit={onSubmit} className="grid gap-6">
+      {Object.entries(KINDS).map(([kind, label], i) => {
         const s = sections.find((x) => x.kind === kind)
         return (
-          <fieldset key={kind} className="grid gap-3 lg:grid-cols-2">
-            <legend className="mb-2 font-medium">{label}</legend>
+          <fieldset key={kind} className="grid gap-3 border-b border-border pb-6 lg:grid-cols-2 lg:gap-x-4">
+            <legend className="mb-3 flex items-baseline gap-3">
+              <span aria-hidden className="font-mono text-label text-brand-text">{String(i + 1).padStart(2, '0')}</span>
+              <span className="font-heading text-xl italic">{label}</span>
+              {s?.body_id && <StatusBadge tone="success">Terisi</StatusBadge>}
+            </legend>
             <div className="grid gap-1.5">
               <Label htmlFor={`${kind}_id`}>{`${label} (ID)`}</Label>
               <Textarea id={`${kind}_id`} name={`${kind}_id`} rows={4} defaultValue={s?.body_id ?? ''} />
@@ -46,15 +53,20 @@ export function ProjectSectionsEditor({ projectId, sections }: { projectId: stri
           </fieldset>
         )
       })}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
+          {pending && <Loader2 className="animate-spin" aria-hidden />}
           {pending ? 'Menyimpan…' : 'Perbarui studi kasus'}
         </Button>
-        {msg && (
-          <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'text-sm text-success' : 'text-sm text-destructive'}>
-            {msg.text}
-          </p>
-        )}
+        {msg &&
+          (msg.ok ? (
+            <p role="status" className="flex items-center gap-1.5 text-sm text-success">
+              <Check className="size-4" aria-hidden />
+              {msg.text}
+            </p>
+          ) : (
+            <FieldError>{msg.text}</FieldError>
+          ))}
       </div>
     </form>
   )

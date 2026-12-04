@@ -1,7 +1,9 @@
 'use client'
 
+import { Mail, MailOpen } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import type { ActionResult } from '@/lib/action-result'
+import { FieldError } from '@/components/admin/EntityForm'
 import { Button } from '@/components/ui/button'
 
 type Props = { read: boolean; action: (read: boolean) => Promise<ActionResult> }
@@ -12,7 +14,7 @@ export function MarkReadButton({ read, action }: Props) {
   return (
     <>
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
         disabled={pending}
         onClick={() =>
@@ -22,13 +24,10 @@ export function MarkReadButton({ read, action }: Props) {
           })
         }
       >
+        {read ? <Mail aria-hidden /> : <MailOpen aria-hidden />}
         {read ? 'Tandai belum dibaca' : 'Tandai dibaca'}
       </Button>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
     </>
   )
 }
