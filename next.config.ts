@@ -20,7 +20,6 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
   },
   cacheComponents: true,
-  experimental: { globalNotFound: true },
   partialPrefetching: true,
   turbopack: {
     rules: {

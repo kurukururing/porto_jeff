@@ -32,3 +32,10 @@ test('contact section has labelled fields and a hidden honeypot', async ({ page 
   for (const l of ['Name', 'Email', 'Message']) await expect(page.getByLabel(l, { exact: true })).toBeVisible()
   await expect(page.locator('input[name="website"]')).toHaveAttribute('tabindex', '-1')
 })
+
+test('path outside any locale redirects into the localized 404', async ({ page }) => {
+  const res = await page.goto('/halaman-acak')
+  expect(res?.status()).toBe(404)
+  await expect(page).toHaveURL(/\/id\/halaman-acak$/)
+  await expect(page.getByRole('link', { name: 'Kembali ke beranda' })).toBeVisible()
+})
