@@ -19,9 +19,9 @@
   --radius-pill: var(--radius-pill);
   --ease-brand: var(--ease);
   --text-hero: clamp(3rem, 8vw, 6rem);
-  --text-hero--line-height: 1;
+  --text-hero--line-height: 1.05;
   --text-h2: clamp(2.25rem, 5vw, 3.5rem);
-  --text-h2--line-height: 1;
+  --text-h2--line-height: 1.1;
   --text-label: 0.75rem;
   --text-label--letter-spacing: 0.2em;
   --spacing-section: clamp(80px, 12vw, 160px);
@@ -120,12 +120,26 @@
   body {
     line-height: 1.65;
   }
+  /* anchor jumps must clear the fixed navbar */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    /* tight display line-height: keep descenders inside the box so overflow-hidden ancestors never cut them */
+    padding-bottom: 0.15em;
+  }
 }
 
 @utility text-gradient {
   background-image: var(--brand-gradient);
   background-clip: text;
   color: transparent;
+  /* the gradient paints only inside the box: pad so the italic overhang and descenders are not cut, then cancel the padding in layout */
+  display: inline-block;
+  padding: 0.05em 0.12em 0.15em;
+  margin: -0.05em -0.12em -0.15em;
 }
 @keyframes marquee {
   to {

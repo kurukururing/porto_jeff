@@ -6,7 +6,7 @@ import { AsciiField } from '@/components/effects/AsciiField'
 import { RoleRotator } from '@/components/effects/RoleRotator'
 import { HeroVisual } from './HeroVisual'
 
-const button = 'inline-flex h-11 items-center rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+const button = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export async function Hero({ locale }: { locale: Locale }) {
   const [t, profile] = await Promise.all([getTranslations('sections.hero'), getProfile()])
