@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { locale as rootLocale } from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
+import { Preloader } from '@/components/effects/Preloader'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
@@ -33,6 +34,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
           <Providers>
+            <Preloader />
             <Navbar />
             {children}
             <Footer />
