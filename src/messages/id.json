@@ -137,7 +137,8 @@
     }
   },
   "preloader": {
-    "skip": "Lewati"
+    "skip": "Lewati",
+    "loading": "Memuat"
   },
   "whatsapp": {
     "label": "Chat via WhatsApp",

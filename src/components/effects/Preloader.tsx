@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 const WORDS = ['Design', 'Build', 'Ship']
-const DURATION = 1700 // ms; DESIGN preloader_max is 2000
+export const DURATION = 1700 // ms; DESIGN preloader_max is 2000
 
 function markSeen() {
   try {
@@ -44,7 +44,8 @@ export function Preloader() {
   return (
     <div
       role="dialog"
-      aria-label={WORDS.join(' · ')}
+      aria-modal="true"
+      aria-label={t('loading')}
       className="fixed inset-0 z-[100] flex flex-col justify-between bg-background p-6"
     >
       <button
