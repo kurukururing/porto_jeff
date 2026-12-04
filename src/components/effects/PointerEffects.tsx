@@ -11,16 +11,18 @@ const VARS = ['--mx', '--my', '--rx', '--ry', '--tx', '--ty']
 function attach() {
   let raf = 0
   let ev: PointerEvent | null = null
-  let active = new Set<HTMLElement>()
+  // rect cached on entry: re-reading it from the already-tilted element made the edges flicker
+  let active = new Map<HTMLElement, DOMRect | undefined>()
   const clear = (el: HTMLElement) => VARS.forEach((v) => el.style.removeProperty(v))
   const frame = () => {
     raf = 0
-    const hit = new Set<HTMLElement>()
-    if (ev) for (const s of SELECTORS) { const el = (ev.target as Element).closest<HTMLElement>(s); if (el) hit.add(el) }
-    for (const el of active) if (!hit.has(el)) clear(el)
+    const hit = new Map<HTMLElement, DOMRect | undefined>()
+    if (ev) for (const s of SELECTORS) { const el = (ev.target as Element).closest<HTMLElement>(s); if (el) hit.set(el, active.get(el)) }
+    for (const el of active.keys()) if (!hit.has(el)) clear(el)
     active = hit
-    for (const el of hit) {
-      const r = el.getBoundingClientRect()
+    for (const [el, cached] of hit) {
+      const r = cached ?? el.getBoundingClientRect()
+      hit.set(el, r)
       const x = ev!.clientX - r.left
       const y = ev!.clientY - r.top
       const nx = x / r.width - 0.5
@@ -45,14 +47,19 @@ function attach() {
     ev = null
     raf ||= requestAnimationFrame(frame)
   }
+  const forget = () => active.forEach((_, el) => active.set(el, undefined))
   const root = document.documentElement
   document.addEventListener('pointermove', move, { passive: true })
   root.addEventListener('pointerleave', leave)
+  addEventListener('scroll', forget, { passive: true })
+  addEventListener('resize', forget)
   return () => {
     document.removeEventListener('pointermove', move)
     root.removeEventListener('pointerleave', leave)
+    removeEventListener('scroll', forget)
+    removeEventListener('resize', forget)
     cancelAnimationFrame(raf)
-    active.forEach(clear)
+    active.forEach((_, el) => clear(el))
   }
 }
 
