@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
             Tambahkan project pertama; simpan sebagai draft dulu, terbitkan saat siap.
           </EmptyState>
         ) : (
-          <Table>
+          <Table className="admin-table-wide">
             <TableHeader>
               <TableRow>
                 <TableHead>Judul</TableHead>
@@ -78,7 +78,7 @@ export default async function ProjectsPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/admin/projects/${p.id}/preview`}>
                           <Eye aria-hidden /> Preview

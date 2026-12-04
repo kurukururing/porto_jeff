@@ -64,7 +64,7 @@ export default async function ExperiencesPage() {
                     {e.start_date} – {e.end_date ?? <span className="text-success">sekarang</span>}
                   </TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                       <EntityDialog edit title={`Edit ${e.title_id}`} trigger="Edit" triggerLabel={`Edit ${e.title_id}`} fields={fields(e)} action={saveExperience.bind(null, e.id)} />
                       <ConfirmDelete noun="pengalaman" title={e.title_id} detail="dari portofolio" action={deleteExperience.bind(null, e.id)} />
                     </div>

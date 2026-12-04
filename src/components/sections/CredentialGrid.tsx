@@ -25,7 +25,7 @@ export function CredentialGrid({ items, verifyLabel, placeholderLabel }: { items
               {c.date && <span className="block font-mono text-label text-muted-foreground">{c.date}</span>}
             </button>
             {c.verifyUrl && (
-              <a href={c.verifyUrl} target="_blank" rel="noopener" className="mt-3 text-brand-text underline underline-offset-4">
+              <a href={c.verifyUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center text-brand-text underline underline-offset-4 pointer-coarse:min-h-11">
                 {verifyLabel}
               </a>
             )}

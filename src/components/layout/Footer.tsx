@@ -68,7 +68,7 @@ export async function Footer({ locale }: { locale: string }) {
             <ul className="mt-4 space-y-2 text-sm">
               {NAV_ITEMS.map((k, i) => (
                 <li key={k}>
-                  <Link href={`/#${k}`} className={`${link} group inline-flex items-baseline gap-3`}>
+                  <Link href={`/#${k}`} className={`${link} group inline-flex items-baseline gap-3 pointer-coarse:min-h-11 pointer-coarse:items-center`}>
                     <span aria-hidden className="font-mono text-label text-brand-text">0{i + 1}</span>
                     {tn(k)}
                   </Link>
@@ -81,14 +81,14 @@ export async function Footer({ locale }: { locale: string }) {
             <ul className="mt-4 space-y-2 text-sm">
               {socials.map(([net, url]) => (
                 <li key={net}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" className={`${link} capitalize`}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center capitalize pointer-coarse:min-h-11`}>
                     {net} <span aria-hidden>↗</span>
                   </a>
                 </li>
               ))}
               {profile?.email && (
                 <li>
-                  <a href={`mailto:${profile.email}`} className={`${link} [overflow-wrap:anywhere]`}>
+                  <a href={`mailto:${profile.email}`} className={`${link} inline-flex items-center [overflow-wrap:anywhere] pointer-coarse:min-h-11`}>
                     {profile.email.split('@')[0]}<wbr />@{profile.email.split('@')[1]}
                   </a>
                 </li>

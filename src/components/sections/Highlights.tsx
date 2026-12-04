@@ -62,7 +62,7 @@ export async function Highlights({ locale }: { locale: Locale }) {
               </p>
               <a
                 href="#contact"
-                className="mt-auto inline-flex whitespace-nowrap rounded-pill bg-primary px-5 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="mt-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-primary px-5 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {t('cta')}
               </a>

@@ -53,7 +53,7 @@ export default async function SkillsPage() {
                   </TableCell>
                   <TableCell className="hidden font-mono text-muted-foreground sm:table-cell">{String(s.sort_order).padStart(2, '0')}</TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                       <EntityDialog edit title={`Edit ${s.name}`} trigger="Edit" triggerLabel={`Edit ${s.name}`} fields={fields(s)} action={saveSkill.bind(null, s.id)} />
                       <ConfirmDelete noun="skill" title={s.name} detail="dan terlepas dari semua project yang memakainya" action={deleteSkill.bind(null, s.id)} />
                     </div>

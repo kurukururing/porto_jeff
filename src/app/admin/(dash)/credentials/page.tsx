@@ -78,7 +78,7 @@ export default async function CredentialsPage() {
                   </TableCell>
                   <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">{c.date ?? '—'}</TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                       <EntityDialog edit title={`Edit ${c.title}`} trigger="Edit" triggerLabel={`Edit ${c.title}`} fields={fields(c)} action={saveCredential.bind(null, c.id)}>
                         <ImageUpload label="Gambar" action={setCredentialImage.bind(null, c.id)} currentUrl={c.image_url} currentAlt={c.image_alt} />
                       </EntityDialog>
