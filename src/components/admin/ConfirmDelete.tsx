@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { deleteProject } from '@/app/admin/(dash)/projects/actions'
+import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +15,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-export function ConfirmDelete({ id, title }: { id: string; title: string }) {
+type Props = { title: string; action: () => Promise<ProjectResult>; noun?: string; detail?: string }
+
+export function ConfirmDelete({ title, action, noun = 'project', detail = 'beserta studi kasus dan gambarnya' }: Props) {
   const [error, setError] = useState<string>()
   const [pending, start] = useTransition()
   return (
@@ -27,9 +29,9 @@ export function ConfirmDelete({ id, title }: { id: string; title: string }) {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Hapus project?</AlertDialogTitle>
+          <AlertDialogTitle>Hapus {noun}?</AlertDialogTitle>
           <AlertDialogDescription>
-            “{title}” akan dihapus permanen beserta studi kasus dan gambarnya.
+            “{title}” akan dihapus permanen {detail}.
           </AlertDialogDescription>
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -44,7 +46,7 @@ export function ConfirmDelete({ id, title }: { id: string; title: string }) {
             onClick={(e) => {
               e.preventDefault() // keep the dialog open until we know it worked
               start(async () => {
-                const r = await deleteProject(id)
+                const r = await action()
                 if (!r.ok) setError(r.formError)
               })
             }}

@@ -1,26 +1,5 @@
 import { z } from 'zod'
-
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullish()
-    .transform((v) => v || null)
-
-const httpsUrl = z
-  .string()
-  .trim()
-  .nullish()
-  .transform((v) => v || null)
-  .refine((v) => {
-    if (v === null) return true
-    try {
-      return new URL(v).protocol === 'https:'
-    } catch {
-      return false
-    }
-  }, 'Harus URL https')
+import { httpsUrl, text } from './common'
 
 export const projectSchema = z
   .object({

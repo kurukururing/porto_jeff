@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { getAdminProjects } from '@/lib/admin-projects'
+import { deleteProject } from './actions'
 
 // Admin data is per-request (session cookies): no shareable shell, so allow a blocking route.
 export const instant = false
@@ -57,7 +58,7 @@ export default async function ProjectsPage() {
                   <Link href={`/admin/projects/${p.id}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
                     Edit
                   </Link>
-                  <ConfirmDelete id={p.id} title={p.title_id} />
+                  <ConfirmDelete title={p.title_id} action={deleteProject.bind(null, p.id)} />
                 </div>
               </TableCell>
             </TableRow>

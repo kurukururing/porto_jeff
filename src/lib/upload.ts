@@ -1,4 +1,5 @@
 import 'server-only'
+import { z } from 'zod'
 import { createServerClient } from '@/lib/supabase/server'
 import { type UploadRule, uploadMessage, validateUpload } from '@/lib/upload-rules'
 
@@ -22,4 +23,19 @@ export async function removeUploads(bucket: 'media' | 'cv', urls: (string | null
   if (!paths.length) return
   const { error } = await (await createServerClient()).storage.from(bucket).remove(paths)
   if (error) console.error('storage cleanup failed', paths, error.message)
+}
+
+const altSchema = z.string().trim().min(1, 'Teks alt wajib diisi').max(200)
+
+/** FormData { file, alt } -> validated upload; stores the file and returns its URL, or a field-level failure. */
+export async function uploadImage(fd: FormData): Promise<{ url: string; alt: string } | { ok: false; fieldErrors: Record<string, string[]> }> {
+  const alt = altSchema.safeParse(fd.get('alt'))
+  if (!alt.success) return { ok: false, fieldErrors: { alt: [alt.error.issues[0].message] } }
+  const file = fd.get('file')
+  if (!(file instanceof File) || !file.size) return { ok: false, fieldErrors: { file: ['Pilih gambar'] } }
+  try {
+    return { url: (await uploadFile('media', file, 'image')).url, alt: alt.data }
+  } catch (e) {
+    return { ok: false, fieldErrors: { file: [e instanceof Error ? e.message : 'Gagal mengunggah'] } }
+  }
 }

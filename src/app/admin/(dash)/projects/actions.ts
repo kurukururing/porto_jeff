@@ -7,7 +7,7 @@ import { TAGS } from '@/lib/content/tags'
 import { projectFromForm, projectSchema } from '@/lib/schemas/project'
 import { SECTION_ORDER } from '@/lib/content/projects'
 import { createServerClient } from '@/lib/supabase/server'
-import { removeUploads, uploadFile } from '@/lib/upload'
+import { removeUploads, uploadImage } from '@/lib/upload'
 
 export type ProjectResult = { ok: true } | { ok: false; fieldErrors: Record<string, string[]>; formError?: string }
 
@@ -95,21 +95,6 @@ export async function reorderProjects(ids: string[]): Promise<ProjectResult> {
   if (err) return fail(`Gagal mengurutkan: ${err.message}`)
   invalidate()
   return { ok: true }
-}
-
-const altSchema = z.string().trim().min(1, 'Teks alt wajib diisi').max(200)
-
-/** FormData { file, alt } -> validated upload; stores the file and returns its URL, or a field-level failure. */
-async function uploadImage(fd: FormData): Promise<{ url: string; alt: string } | ProjectResult> {
-  const alt = altSchema.safeParse(fd.get('alt'))
-  if (!alt.success) return { ok: false, fieldErrors: { alt: [alt.error.issues[0].message] } }
-  const file = fd.get('file')
-  if (!(file instanceof File) || !file.size) return { ok: false, fieldErrors: { file: ['Pilih gambar'] } }
-  try {
-    return { url: (await uploadFile('media', file, 'image')).url, alt: alt.data }
-  } catch (e) {
-    return { ok: false, fieldErrors: { file: [e instanceof Error ? e.message : 'Gagal mengunggah'] } }
-  }
 }
 
 export async function setProjectCover(projectId: string, _: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
