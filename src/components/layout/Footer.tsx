@@ -1,5 +1,6 @@
 import { cacheLife } from 'next/cache'
 import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 
 async function currentYear() {
   'use cache'
@@ -18,9 +19,9 @@ export async function Footer() {
         <ul className="flex gap-4">
           {['GitHub', 'LinkedIn', 'Email'].map((s) => (
             <li key={s}>
-              <a href="#contact" className="hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <Link href="/#contact" className="hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
                 {s}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

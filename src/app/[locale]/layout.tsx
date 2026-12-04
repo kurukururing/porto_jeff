@@ -14,10 +14,14 @@ import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import { fontVars } from '../fonts'
 import '../globals.css'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  title: 'Gregorius Frederick Jefferson',
-  description: 'Full Stack Developer & UI/UX Designer',
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await rootLocale()
+  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale, namespace: 'meta' })
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    title: t('title'),
+    description: t('description'),
+  }
 }
 
 export function generateStaticParams() {

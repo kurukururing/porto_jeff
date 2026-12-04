@@ -18,11 +18,14 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/projects
   const [locale, { slug }] = await Promise.all([rootLocale(), params])
   const p = await getProjectBySlug(slug)
   if (!p) return {}
+  const title = `${pick(p, 'title', locale as Locale)} — Gregorius Frederick Jefferson`
+  const description = pick(p, 'summary', locale as Locale)
+  const url = `/${locale}/projects/${slug}`
   return {
-    title: `${pick(p, 'title', locale as Locale)} — Gregorius Frederick Jefferson`,
-    description: pick(p, 'summary', locale as Locale),
-    openGraph: p.cover_url ? { images: [p.cover_url] } : undefined,
-    alternates: { languages: { id: `/id/projects/${slug}`, en: `/en/projects/${slug}` } },
+    title,
+    description,
+    openGraph: { title, description, locale, url, type: 'article', images: p.cover_url ? [p.cover_url] : undefined },
+    alternates: { canonical: url, languages: { id: `/id/projects/${slug}`, en: `/en/projects/${slug}` } },
   }
 }
 

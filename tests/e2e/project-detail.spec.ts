@@ -49,3 +49,13 @@ test('locale switch keeps the slug', async ({ page }) => {
   await page.getByRole('button', { name: 'Ganti bahasa' }).first().click()
   await expect(page).toHaveURL(/\/en\/projects\/nama-project-4/)
 })
+
+test('navbar anchors lead home from a project page; og metadata is complete', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'desktop nav list is hidden on mobile')
+  await page.goto('/id/projects/nama-project-4')
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Kontak' }).first()).toHaveAttribute('href', '/id#contact')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Nama Project 4/)
+  await expect(page.locator('meta[property="og:description"]')).toHaveCount(1)
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'id')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/id\/projects\/nama-project-4$/)
+})
