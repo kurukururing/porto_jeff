@@ -153,3 +153,12 @@
     display: none;
   }
 }
+
+/* Scroll reveal: Reveal.tsx sets data-reveal only after hydration, so SSR/no-JS content stays visible. */
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal='shown'] {
+  transition: opacity 600ms var(--ease-brand), transform 600ms var(--ease-brand);
+}

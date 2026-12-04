@@ -1,0 +1,42 @@
+import { createClient } from '@supabase/supabase-js'
+import { expect, test } from '@playwright/test'
+
+process.loadEnvFile('.env.local')
+
+async function statValues() {
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const { data } = await db.from('profile').select('stats').eq('id', 1).single()
+  return (data?.stats as { value: string }[]).slice(0, 3).map((s) => s.value)
+}
+
+test.describe('reduced motion (default)', () => {
+  test('project cards are fully visible right after load and stats show DB values', async ({ page }) => {
+    await page.goto('/id')
+    const cards = page.locator('#projects li:has(> div > a)')
+    await expect(cards.first()).toBeVisible()
+    for (const c of await cards.all()) await expect(c.locator('> div')).toHaveCSS('opacity', '1')
+    for (const [i, v] of (await statValues()).entries()) {
+      await expect(page.getByTestId('stat-card').nth(i)).toContainText(v)
+    }
+  })
+})
+
+test.describe('motion allowed', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('offscreen cards reveal on scroll and stats end at the DB value', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1'))
+    await page.goto('/id', { waitUntil: 'networkidle' })
+    const last = page.locator('#projects li:has(> div > a)').last()
+    await expect(last.locator('[data-reveal]')).toHaveAttribute('data-reveal', 'hidden')
+    await last.scrollIntoViewIfNeeded()
+    await expect(last.locator('[data-reveal]')).toHaveAttribute('data-reveal', 'shown')
+    await expect(last.locator('[data-reveal]')).toHaveCSS('opacity', '1')
+    const stats = page.getByTestId('stat-card')
+    await stats.first().scrollIntoViewIfNeeded()
+    for (const [i, v] of (await statValues()).entries()) {
+      await expect(stats.nth(i).locator('[data-count-final]')).toHaveText(v)
+      await expect(stats.nth(i).locator('[data-count-visual]')).toHaveText(v)
+    }
+  })
+})
