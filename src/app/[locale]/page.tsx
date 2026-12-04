@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { locale as rootLocale } from 'next/root-params'
+import { getTranslations } from 'next-intl/server'
 import { About } from '@/components/sections/About'
 import { CaseStudies } from '@/components/sections/CaseStudies'
 import { Contact } from '@/components/sections/Contact'
@@ -10,8 +11,8 @@ import { Projects } from '@/components/sections/Projects'
 import { Skills } from '@/components/sections/Skills'
 import type { Locale } from '@/lib/i18n-field'
 
-export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
-  const { locale } = await params
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await rootLocale()
   const t = await getTranslations({ locale, namespace: 'meta' })
   const title = t('title')
   const description = t('description')
@@ -23,9 +24,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
   }
 }
 
-export default async function Home({ params }: PageProps<'/[locale]'>) {
-  const { locale } = await params
-  setRequestLocale(locale)
+// Every section renders per-locale content, so there is no locale-independent shell to share across links.
+export const instant = false
+
+export default async function Home() {
+  const locale = await rootLocale()
   return (
     <main>
       <Hero locale={locale as Locale} />

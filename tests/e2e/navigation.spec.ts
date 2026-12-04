@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('locale toggle keeps the hash', async ({ page }) => {
   await page.goto('/id#projects', { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /bahasa|language/i }).click()
+  const toggle = page.getByRole('button', { name: /bahasa|language/i })
+  // networkidle does not guarantee hydration; a click before it is a silent no-op.
+  await expect.poll(() => toggle.evaluate((el) => Object.keys(el).some((k) => k.startsWith('__reactProps$')))).toBe(true)
+  await toggle.click()
   await expect(page).toHaveURL(/\/en#projects$/)
 })
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { locale as rootLocale } from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
-import { setRequestLocale } from 'next-intl/server'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { Providers } from '@/components/providers'
@@ -19,10 +19,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
-export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
-  const { locale } = await params
+export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'>) {
+  const locale = await rootLocale()
   if (!hasLocale(routing.locales, locale)) notFound()
-  setRequestLocale(locale)
   return (
     <html lang={locale} suppressHydrationWarning className={`${fontVars} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">

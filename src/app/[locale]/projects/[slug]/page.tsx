@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { locale as rootLocale } from 'next/root-params'
+import { getTranslations } from 'next-intl/server'
 import { CaseStudyBody } from '@/components/project/CaseStudyBody'
 import { Gallery } from '@/components/project/Gallery'
 import { Link } from '@/i18n/navigation'
@@ -16,7 +17,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/projects/[slug]'>): Promise<Metadata> {
-  const { locale, slug } = await params
+  const [locale, { slug }] = await Promise.all([rootLocale(), params])
   const p = await getProjectBySlug(slug)
   if (!p) return {}
   return {
@@ -30,10 +31,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/projects
 const linkClass =
   'inline-flex h-10 items-center rounded-pill border border-border px-4 text-sm transition-colors duration-150 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
+// Whole page depends on slug and an unknown slug must answer 404, so there is no shareable shell: allow blocking.
+export const instant = false
+
 export default async function ProjectPage({ params }: PageProps<'/[locale]/projects/[slug]'>) {
-  const { locale: raw, slug } = await params
+  const [raw, { slug }] = await Promise.all([rootLocale(), params])
   const locale = raw as Locale
-  setRequestLocale(locale)
   const [t, project, all] = await Promise.all([getTranslations('project'), getProjectBySlug(slug), getProjects()])
   if (!project) notFound()
   const title = pick(project, 'title', locale)
