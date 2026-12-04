@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
@@ -8,5 +9,6 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
     environment: 'node',
+    env: loadEnv('test', process.cwd(), ''),
   },
 })
