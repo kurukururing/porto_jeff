@@ -137,7 +137,8 @@
     }
   },
   "preloader": {
-    "skip": "Skip"
+    "skip": "Skip",
+    "loading": "Loading"
   },
   "whatsapp": {
     "label": "Chat on WhatsApp",

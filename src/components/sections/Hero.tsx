@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 import { getProfile } from '@/lib/content/profile'
 import { pick, type Locale } from '@/lib/i18n-field'
+import { AsciiField } from '@/components/effects/AsciiField'
+import { RoleRotator } from '@/components/effects/RoleRotator'
 import { HeroVisual } from './HeroVisual'
 
 const button = 'inline-flex h-11 items-center rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
@@ -12,17 +14,14 @@ export async function Hero({ locale }: { locale: Locale }) {
   const words = profile.name.split(' ')
   const last = words.pop()
   return (
-    <section id="hero" className="mx-auto grid max-w-[1120px] items-center gap-12 px-6 pt-28 pb-section lg:grid-cols-2 lg:pt-40">
+    <section id="hero" className="relative isolate mx-auto grid max-w-[1120px] items-center gap-12 px-6 pt-28 pb-section lg:grid-cols-2 lg:pt-40">
+      <AsciiField />
       <div>
         <p className="font-mono text-label uppercase text-brand-text">{t('label')}</p>
         <h1 className="mt-4 font-display text-hero italic">
           {words.join(' ')} <span className="text-gradient">{last}</span>
         </h1>
-        <ul className="mt-4 flex flex-wrap gap-x-4 font-mono text-label uppercase text-brand-text">
-          {roles.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
+        <RoleRotator roles={roles} />
         <p className="mt-2 text-sm text-muted-foreground">{profile.campus}</p>
         <p className="mt-4 max-w-prose text-muted-foreground">{pick(profile, 'bio', locale)}</p>
         <div className="mt-6 flex flex-wrap gap-3">

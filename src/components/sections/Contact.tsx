@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Starfield } from '@/components/effects/Starfield'
 import { getProfile, type ProfileSocials } from '@/lib/content/profile'
 import { ContactForm } from './ContactForm'
 
@@ -8,7 +9,8 @@ export async function Contact() {
   const [t, profile] = await Promise.all([getTranslations('sections.contact'), getProfile()])
   const socials = Object.entries((profile?.socials ?? {}) as ProfileSocials).filter(([, url]) => url)
   return (
-    <section id="contact" className="scroll-mt-24">
+    <section id="contact" className="relative isolate scroll-mt-24">
+      <Starfield />
       <div className="mx-auto grid max-w-[1120px] gap-12 px-6 py-section lg:grid-cols-2">
         <div>
           <p className="font-mono text-label uppercase text-brand-text">{t('label')}</p>
