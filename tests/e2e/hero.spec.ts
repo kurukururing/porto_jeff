@@ -21,7 +21,7 @@ test('"Lihat Project" scrolls to #projects', async ({ page }) => {
 })
 
 test('CV link downloads a pdf', async ({ page }) => {
-  const cv = page.getByRole('link', { name: 'Unduh CV' })
+  const cv = page.getByRole('link', { name: 'Unduh CV' }).first()
   await expect(cv).toHaveAttribute('href', /\.pdf$/)
   await expect(cv).toHaveAttribute('download', '')
 })

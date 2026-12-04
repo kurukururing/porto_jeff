@@ -84,7 +84,15 @@
     },
     "contact": {
       "label": "Kontak",
-      "title": "Mari bekerja sama"
+      "title": "Mari bekerja sama",
+      "lead": "Punya proyek atau ide? Kirim pesan, saya balas secepatnya.",
+      "email": "Email",
+      "cv": "Unduh CV",
+      "name": "Nama",
+      "emailField": "Email",
+      "message": "Pesan",
+      "send": "Kirim pesan",
+      "socials": "Sosial"
     }
   },
   "lightbox": {
@@ -117,5 +125,20 @@
       "result": "Hasil",
       "learning": "Pembelajaran"
     }
+  },
+  "meta": {
+    "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
+    "description": "Portofolio Gregorius Frederick Jefferson: proyek full stack, studi kasus UI/UX, dan pengalaman."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "text": "Alamat yang kamu buka tidak ada atau sudah dipindahkan.",
+    "home": "Kembali ke beranda"
+  },
+  "error": {
+    "title": "Terjadi kesalahan",
+    "text": "Halaman gagal dimuat. Coba lagi sebentar.",
+    "retry": "Coba lagi",
+    "home": "Kembali ke beranda"
   }
 }

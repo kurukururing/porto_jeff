@@ -84,7 +84,15 @@
     },
     "contact": {
       "label": "Contact",
-      "title": "Let's work together"
+      "title": "Let's work together",
+      "lead": "Got a project or an idea? Send a message and I will reply soon.",
+      "email": "Email",
+      "cv": "Download CV",
+      "name": "Name",
+      "emailField": "Email",
+      "message": "Message",
+      "send": "Send message",
+      "socials": "Socials"
     }
   },
   "lightbox": {
@@ -117,5 +125,20 @@
       "result": "Outcome",
       "learning": "Learnings"
     }
+  },
+  "meta": {
+    "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
+    "description": "Portfolio of Gregorius Frederick Jefferson: full stack projects, UI/UX case studies, and experience."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address you opened does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "The page failed to load. Please try again.",
+    "retry": "Try again",
+    "home": "Back to home"
   }
 }
