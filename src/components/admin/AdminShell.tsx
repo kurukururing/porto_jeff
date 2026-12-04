@@ -4,9 +4,10 @@ import { Award, Briefcase, ExternalLink, FolderKanban, LayoutDashboard, LogOut, 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Dialog as D } from 'radix-ui'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { signOut } from '@/app/admin/actions'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { useCloseAtMd } from '@/lib/use-close-at-md'
 
 const LINKS = [
   { href: '/admin', label: 'Ringkasan', icon: LayoutDashboard },
@@ -90,14 +91,22 @@ function Footer({ email }: { email: string }) {
 
 export function AdminShell({ unread, email, children }: { unread: number; email: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
+  // any route change closes the drawer (wordmark link, browser back/forward), not only the nav links' onClick
+  const path = usePathname()
+  const [shownPath, setShownPath] = useState(path)
+  if (path !== shownPath) {
+    setShownPath(path)
+    setOpen(false)
+  }
+  useCloseAtMd(useCallback(() => setOpen(false), []))
   return (
     <div className="relative isolate min-h-screen md:grid md:grid-cols-[17rem_1fr]">
       <div aria-hidden className="admin-grid pointer-events-none fixed inset-0 -z-10 opacity-50" />
 
       {/* desktop sidebar */}
-      <aside className="admin-glass sticky top-0 hidden h-screen flex-col gap-8 border-y-0 border-l-0 p-5 md:flex">
+      <aside className="admin-glass sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto overscroll-contain border-y-0 border-l-0 p-5 md:flex">
         <Wordmark />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1">
           <Nav unread={unread} />
         </div>
         <Footer email={email} />
