@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { getProjectBySlug, getProjects } from '@/lib/content/projects'
 import { pick, type Locale } from '@/lib/i18n-field'
+import { figmaEmbedUrl } from '@/lib/figma'
 import { getNextProject } from '@/lib/next-project'
 
 export async function generateStaticParams() {
@@ -39,16 +40,15 @@ export default async function ProjectPage({ params }: PageProps<'/[locale]/proje
   const role = pick(project, 'role', locale)
   const next = getNextProject(all, slug)
   const images = [
-    { src: project.cover_url, alt: project.cover_alt || title },
-    ...project.images.map((i) => ({ src: i.url, alt: i.alt })),
+    { src: project.cover_url, alt: project.cover_alt || `${title} — 1` },
+    ...project.images.map((i, n) => ({ src: i.url, alt: i.alt || `${title} — ${n + 2}` })),
   ]
   const links = [
     ['github', project.github_url],
     ['demo', project.demo_url],
     ['figma', project.figma_url],
   ] as const
-  // Embed only real Figma prototypes; anything else stays a plain link.
-  const embed = project.figma_url?.includes('/proto/') && new URL(project.figma_url).hostname.endsWith('figma.com')
+  const embedSrc = figmaEmbedUrl(project.figma_url)
   const meta = [
     [t('role'), role],
     [t('year'), String(project.year)],
@@ -103,13 +103,13 @@ export default async function ProjectPage({ params }: PageProps<'/[locale]/proje
       <div className="mt-10">
         <Gallery images={images} placeholder={t('coverPlaceholder')} />
       </div>
-      {embed && (
+      {embedSrc && (
         <div className="mt-10 aspect-[16/10] w-full overflow-hidden rounded-card border border-border">
           <iframe
             title={t('figmaEmbed')}
             loading="lazy"
             allowFullScreen
-            src={`https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(project.figma_url!)}`}
+            src={embedSrc}
             className="size-full"
           />
         </div>

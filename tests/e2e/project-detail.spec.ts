@@ -22,7 +22,7 @@ test('links only when set; figma embed only for proto', async ({ page }) => {
   await expect(page.locator('iframe')).toHaveCount(0)
 })
 
-test('breadcrumb, back link, next project, og:image', async ({ page }) => {
+test('breadcrumb, back link, next project, title, hreflang', async ({ page }) => {
   await page.goto('/id/projects/nama-project-4')
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Beranda')
   await expect(page.getByRole('link', { name: /Kembali/ })).toHaveAttribute('href', '/id#projects')
@@ -31,7 +31,7 @@ test('breadcrumb, back link, next project, og:image', async ({ page }) => {
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/en\/projects\/nama-project-4$/)
 })
 
-test('og:image present when cover is set', async ({ page }) => {
+test('no og:image when cover is not set', async ({ page }) => {
   // seed covers are null; cover-less project must not emit a broken og:image
   await page.goto('/id/projects/nama-project-4')
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(0)
