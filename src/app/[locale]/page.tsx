@@ -13,7 +13,7 @@ import type { Locale } from '@/lib/i18n-field'
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale()
-  const t = await getTranslations({ locale, namespace: 'meta' })
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'meta' })
   const title = t('title')
   const description = t('description')
   return {

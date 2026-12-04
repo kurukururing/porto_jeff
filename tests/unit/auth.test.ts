@@ -15,7 +15,7 @@ describe('isAdminUser', () => {
 describe('safeNext', () => {
   it('keeps admin paths', () => expect(safeNext('/admin/projects?x=1')).toBe('/admin/projects?x=1'))
   it('defaults', () => expect(safeNext(null)).toBe('/admin'))
-  it.each(['https://evil.com', '//evil.com', '/admin/../x', '/adminx', '/\evil.com', '/admin\evil', 'javascript:alert(1)', '/other'])(
+  it.each(['https://evil.com', '//evil.com', '/admin/../x', '/adminx', '/\\evil.com', '/admin\\evil', '/admin.evil.com', '//evil.com/admin','javascript:alert(1)', '/other'])(
     'blocks %s',
     (n) => expect(safeNext(n)).toBe('/admin'),
   )
