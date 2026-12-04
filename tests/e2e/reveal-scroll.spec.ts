@@ -40,3 +40,32 @@ test.describe('motion allowed', () => {
     }
   })
 })
+
+const styles = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const cs = (s: string) => getComputedStyle(document.querySelector(s)!)
+    return {
+      parallax: cs('#case-studies .parallax').getPropertyValue('animation-timeline'),
+      stack: cs('#experience .stack-card').position,
+    }
+  })
+
+test.describe('parallax and stacked timeline', () => {
+  test('reduced motion: no scroll-driven styles', async ({ page }) => {
+    await page.goto('/id')
+    const s = await styles(page)
+    expect(s.parallax).toBe('auto')
+    expect(s.stack).toBe('relative')
+  })
+
+  test.describe('motion allowed', () => {
+    test.use({ reducedMotion: 'no-preference' })
+    test('chromium: view() timeline and sticky cards apply', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'animation-timeline support')
+      await page.goto('/id', { waitUntil: 'networkidle' })
+      const s = await styles(page)
+      expect(s.parallax).toContain('view')
+      expect(s.stack).toBe('sticky')
+    })
+  })
+})

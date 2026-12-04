@@ -162,3 +162,42 @@
 [data-reveal='shown'] {
   transition: opacity 600ms var(--ease-brand), transform 600ms var(--ease-brand);
 }
+
+/* Scroll-driven effects: Chromium-class browsers only, never under reduced motion; elsewhere the plain layout stays. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+    .stack-card {
+      position: sticky;
+      top: calc(6rem + var(--i, 0) * 12px);
+    }
+    .stack-card > * {
+      animation: stack-settle linear both;
+      animation-timeline: view();
+      animation-range: exit -20% exit 40%;
+    }
+  }
+}
+@keyframes parallax {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(-24px);
+  }
+}
+@keyframes stack-settle {
+  to {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

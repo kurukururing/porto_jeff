@@ -16,7 +16,7 @@ export async function CaseStudies({ locale }: { locale: Locale }) {
             <Reveal index={n}>
               <Link
                 href={`/projects/${p.slug}`}
-                className="group flex flex-col gap-3 rounded-card border border-border bg-card p-6 transition-colors duration-200 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:p-8"
+                className="parallax group flex flex-col gap-3 rounded-card border border-border bg-card p-6 transition-colors duration-200 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:p-8"
               >
                 <p className="font-mono text-label uppercase text-brand-text">
                   {[pick(p, 'role', locale), p.year].filter(Boolean).join(' · ')}

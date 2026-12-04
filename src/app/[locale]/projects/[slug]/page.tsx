@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { locale as rootLocale } from 'next/root-params'
@@ -33,8 +34,10 @@ export default async function ProjectPage({ params }: PageProps<'/[locale]/proje
   const [project, all] = await Promise.all([getProjectBySlug(slug), getProjects()])
   if (!project) notFound()
   return (
-    <main>
-      <ProjectDetailView project={project} all={all} locale={raw as Locale} />
-    </main>
+    <ViewTransition>
+      <main>
+        <ProjectDetailView project={project} all={all} locale={raw as Locale} />
+      </main>
+    </ViewTransition>
   )
 }
