@@ -6,12 +6,7 @@ import { pick, type Locale } from '@/lib/i18n-field'
 
 export async function Experience({ locale }: { locale: Locale }) {
   const [t, format, items] = await Promise.all([getTranslations('sections.experience'), getFormatter(), getExperiences()])
-  const fmt = (d: string) =>
-    format.dateTime(new Date(d), {
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
+  const fmt = (d: string) => format.dateTime(new Date(d), { month: 'short', year: 'numeric', timeZone: 'UTC' })
   return (
     <Section id="experience" label={t('label')} title={t('title')} isEmpty={items.length === 0}>
       <ol className="space-y-6 border-l border-border pl-6">

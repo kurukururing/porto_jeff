@@ -46,12 +46,7 @@ export async function About({ locale }: { locale: Locale }) {
         </div>
       )}
       <UiCodeReveal
-        labels={{
-          caption: t('reveal.caption'),
-          slider: t('reveal.slider'),
-          showCode: t('reveal.showCode'),
-          showUi: t('reveal.showUi'),
-        }}
+        labels={{ caption: t('reveal.caption'), slider: t('reveal.slider'), showCode: t('reveal.showCode'), showUi: t('reveal.showUi') }}
       />
     </Section>
   )

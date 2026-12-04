@@ -60,8 +60,23 @@ test.describe('parallax and stacked timeline', () => {
 
   test.describe('motion allowed', () => {
     test.use({ reducedMotion: 'no-preference' })
-    test('chromium: view() timeline and sticky cards apply', async ({ page, browserName }) => {
-      test.skip(browserName !== 'chromium', 'animation-timeline support')
+    test('small viewport: timeline cards stay in normal flow', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'mobile', 'needs the small viewport')
+      await page.goto('/id', { waitUntil: 'networkidle' })
+      expect((await styles(page)).stack).not.toBe('sticky')
+    })
+
+    test('print shows unrevealed content', async ({ page }) => {
+      await page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1'))
+      await page.goto('/id', { waitUntil: 'networkidle' })
+      const rev = page.locator('#projects li:has(> div > a)').last().locator('[data-reveal]')
+      await expect(rev).toHaveAttribute('data-reveal', 'hidden')
+      await page.emulateMedia({ media: 'print' })
+      await expect(rev).toHaveCSS('opacity', '1')
+    })
+
+    test('chromium: view() timeline and sticky cards apply', async ({ page, browserName }, testInfo) => {
+      test.skip(browserName !== 'chromium' || testInfo.project.name !== 'desktop', 'animation-timeline support, sticky needs the large viewport')
       await page.goto('/id', { waitUntil: 'networkidle' })
       const s = await styles(page)
       expect(s.parallax).toContain('view')

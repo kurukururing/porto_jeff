@@ -17,10 +17,10 @@ export type CardItem = {
   featured: boolean
 }
 
-export function ProjectCard({ item, coverPlaceholder }: { item: CardItem; coverPlaceholder: string }) {
+export function ProjectCard({ item, coverPlaceholder, index = 0 }: { item: CardItem; coverPlaceholder: string; index?: number }) {
   return (
     <li className={item.featured ? 'md:col-span-2' : undefined}>
-      <Reveal className="h-full">
+      <Reveal index={index} className="h-full">
         <Link
           href={`/projects/${item.slug}`}
           className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-card transition-colors duration-200 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

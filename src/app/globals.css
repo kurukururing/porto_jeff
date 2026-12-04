@@ -170,6 +170,9 @@
       animation: parallax linear both;
       animation-timeline: view();
     }
+  }
+  /* pinned cards only where a card fits under the offset; otherwise its lower part would hide under the next one */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 700px) {
     .stack-card {
       position: sticky;
       top: calc(6rem + var(--i, 0) * 12px);
@@ -183,10 +186,10 @@
 }
 @keyframes parallax {
   from {
-    transform: translateY(24px);
+    transform: translateY(16px);
   }
   to {
-    transform: translateY(-24px);
+    transform: translateY(-16px);
   }
 }
 @keyframes stack-settle {
@@ -199,5 +202,18 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+@media print {
+  [data-reveal],
+  .parallax,
+  .stack-card > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .stack-card {
+    position: static !important;
   }
 }
