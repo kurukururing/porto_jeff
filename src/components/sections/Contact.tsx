@@ -37,6 +37,8 @@ export async function Contact() {
           {profile?.cv_url && (
             <a
               href={profile.cv_url}
+              target="_blank"
+              rel="noopener"
               download
               className="mt-6 inline-flex h-11 items-center rounded-pill border border-border px-6 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >

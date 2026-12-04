@@ -41,7 +41,7 @@ export function CvUpload({ action, currentUrl }: Props) {
         </a>
       )}
       <div className="grid gap-1.5">
-        <Label htmlFor="cv-file">File CV (PDF, maks 5 MB)</Label>
+        <Label htmlFor="cv-file">File CV (PDF, maks 4 MB)</Label>
         <Input id="cv-file" name="file" type="file" accept="application/pdf" aria-invalid={!!error} aria-describedby={error ? 'cv-file-err' : undefined} />
         {error && (
           <p id="cv-file-err" role="alert" className="text-sm text-destructive">

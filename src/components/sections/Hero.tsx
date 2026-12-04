@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { getProfile } from '@/lib/content/profile'
 import { pick, type Locale } from '@/lib/i18n-field'
 import { AsciiField } from '@/components/effects/AsciiField'
@@ -25,11 +26,11 @@ export async function Hero({ locale }: { locale: Locale }) {
         <p className="mt-2 text-sm text-muted-foreground">{profile.campus}</p>
         <p className="mt-4 max-w-prose text-muted-foreground">{pick(profile, 'bio', locale)}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#projects" className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
+          <Link href="/#projects" className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
             {t('ctaProjects')}
-          </a>
+          </Link>
           {profile.cv_url && (
-            <a href={profile.cv_url} download className={`${button} border border-border hover:bg-secondary`}>
+            <a href={profile.cv_url} target="_blank" rel="noopener" download className={`${button} border border-border hover:bg-secondary`}>
               {t('ctaCv')}
             </a>
           )}

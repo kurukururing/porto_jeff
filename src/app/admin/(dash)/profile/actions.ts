@@ -10,7 +10,7 @@ import type { ProjectResult } from '../projects/actions'
 
 const fail = (formError: string): ProjectResult => ({ ok: false, fieldErrors: {}, formError })
 
-// The profile is a single row (id = 1, enforced by the schema): always update, never insert.
+// The profile is a single row (id = 1, enforced by the schema); a fresh DB has none, so saveProfile upserts it.
 export async function saveProfile(_: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
   await requireAdmin()
   const parsed = profileSchema.safeParse(profileFromForm(fd))
@@ -24,8 +24,9 @@ export async function saveProfile(_: ProjectResult | null, fd: FormData): Promis
     }
     return { ok: false, fieldErrors }
   }
-  const { error } = await (await createServerClient()).from('profile').update(parsed.data).eq('id', 1)
+  const { data, error } = await (await createServerClient()).from('profile').upsert({ id: 1, ...parsed.data }, { onConflict: 'id' }).select('id')
   if (error) return fail(`Gagal menyimpan: ${error.message}`)
+  if (!data?.length) return fail('Gagal menyimpan: tidak ada baris yang berubah')
   updateTag(TAGS.profile)
   return { ok: true }
 }
@@ -36,10 +37,10 @@ export async function setProfilePhoto(_: ProjectResult | null, fd: FormData): Pr
   if (!('url' in up)) return up
   const supabase = await createServerClient()
   const { data: old } = await supabase.from('profile').select('photo_url').eq('id', 1).maybeSingle()
-  const { error } = await supabase.from('profile').update({ photo_url: up.url, photo_alt: up.alt }).eq('id', 1)
-  if (error) {
+  const { data, error } = await supabase.from('profile').update({ photo_url: up.url, photo_alt: up.alt }).eq('id', 1).select('id')
+  if (error || !data?.length) {
     await removeUploads('media', [up.url])
-    return fail(`Gagal menyimpan foto: ${error.message}`)
+    return fail(`Gagal menyimpan foto: ${error?.message ?? 'simpan profil dulu'}`)
   }
   await removeUploads('media', [old?.photo_url])
   updateTag(TAGS.profile)
@@ -58,10 +59,10 @@ export async function setProfileCv(_: ProjectResult | null, fd: FormData): Promi
   }
   const supabase = await createServerClient()
   const { data: old } = await supabase.from('profile').select('cv_url').eq('id', 1).maybeSingle()
-  const { error } = await supabase.from('profile').update({ cv_url: url }).eq('id', 1)
-  if (error) {
+  const { data, error } = await supabase.from('profile').update({ cv_url: url }).eq('id', 1).select('id')
+  if (error || !data?.length) {
     await removeUploads('cv', [url])
-    return fail(`Gagal menyimpan CV: ${error.message}`)
+    return fail(`Gagal menyimpan CV: ${error?.message ?? 'simpan profil dulu'}`)
   }
   await removeUploads('cv', [old?.cv_url])
   updateTag(TAGS.profile)

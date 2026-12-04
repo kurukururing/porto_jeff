@@ -35,7 +35,7 @@ export async function ProjectDetailView({
   const embedSrc = figmaEmbedUrl(project.figma_url)
   const meta = [
     [t('role'), role],
-    [t('year'), String(project.year)],
+    [t('year'), project.year == null ? '' : String(project.year)],
     [t('tech'), project.skills.map((s) => s.name).join(', ')],
   ].filter(([, v]) => v)
 

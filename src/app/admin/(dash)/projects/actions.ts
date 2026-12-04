@@ -79,6 +79,7 @@ export async function deleteProject(id: string): Promise<ProjectResult> {
 
 export async function setFeatured(id: string, featured: boolean): Promise<ProjectResult> {
   await requireAdmin()
+  if (!uuid.safeParse(id).success) return fail('ID tidak valid')
   const { error } = await (await createServerClient()).from('projects').update({ featured }).eq('id', id)
   if (error) return fail(`Gagal memperbarui: ${error.message}`)
   invalidate()

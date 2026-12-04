@@ -26,21 +26,21 @@ export function Navbar() {
         <ul className="hidden items-center md:flex">
           {ITEMS.map((k) => (
             <li key={k}>
-              <a href={`#${k}`} className={link}>
+              <Link href={`/#${k}`} className={link}>
                 {t(`nav.${k}`)}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-1">
           <LocaleToggle label={t('common.language')} />
           <ThemeToggle label={t('common.theme')} />
-          <a
-            href="#contact"
+          <Link
+            href="/#contact"
             className="hidden h-10 items-center rounded-pill bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-brand hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex"
           >
             {t('nav.cta')}
-          </a>
+          </Link>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <button
@@ -57,9 +57,9 @@ export function Navbar() {
               <ul className="flex flex-col items-center gap-6">
                 {[...ITEMS].map((k) => (
                   <li key={k}>
-                    <a href={`#${k}`} onClick={() => setOpen(false)} className="font-display text-h2 italic focus-visible:outline-2 focus-visible:outline-ring">
+                    <Link href={`/#${k}`} onClick={() => setOpen(false)} className="font-display text-h2 italic focus-visible:outline-2 focus-visible:outline-ring">
                       {t(`nav.${k}`)}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
