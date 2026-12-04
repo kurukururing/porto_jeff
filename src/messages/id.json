@@ -18,11 +18,14 @@
   "sections": {
     "hero": {
       "label": "Halo",
-      "title": "Gregorius Frederick Jefferson"
+      "ctaProjects": "Lihat Project",
+      "ctaCv": "Unduh CV",
+      "cardLabel": "Kartu identitas"
     },
     "about": {
       "label": "Tentang",
-      "title": "Tentang saya"
+      "title": "Tentang saya",
+      "photoPlaceholder": "[Foto 4:5]"
     },
     "skills": {
       "label": "Keahlian",

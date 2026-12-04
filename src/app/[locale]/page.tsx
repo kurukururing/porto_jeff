@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { About } from '@/components/sections/About'
+import { Hero } from '@/components/sections/Hero'
+import type { Locale } from '@/lib/i18n-field'
 import { Section } from '@/components/common/Section'
 
 const SECTIONS = [
-  ['about', 'about'],
   ['skills', 'skills'],
   ['projects', 'projects'],
   ['case-studies', 'caseStudies'],
@@ -17,10 +19,8 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
   const t = await getTranslations('sections')
   return (
     <main>
-      <section id="hero" className="mx-auto max-w-[1120px] px-6 pt-40 pb-section">
-        <p className="font-mono text-label uppercase text-brand-text">{t('hero.label')}</p>
-        <h1 className="mt-4 font-display text-hero italic">{t('hero.title')}</h1>
-      </section>
+      <Hero locale={locale as Locale} />
+      <About locale={locale as Locale} />
       {SECTIONS.map(([id, key]) => (
         <Section key={id} id={id} label={t(`${key}.label`)} title={t(`${key}.title`)} isEmpty />
       ))}

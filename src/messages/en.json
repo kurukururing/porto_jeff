@@ -18,11 +18,14 @@
   "sections": {
     "hero": {
       "label": "Hello",
-      "title": "Gregorius Frederick Jefferson"
+      "ctaProjects": "View Projects",
+      "ctaCv": "Download CV",
+      "cardLabel": "ID card"
     },
     "about": {
       "label": "About",
-      "title": "About me"
+      "title": "About me",
+      "photoPlaceholder": "[Photo 4:5]"
     },
     "skills": {
       "label": "Skills",
