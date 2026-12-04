@@ -11,7 +11,7 @@ const STARS = Array.from({ length: 120 }, (_, i) => {
 const draw: Draw = (ctx, w, h, t, fg) => {
   ctx.clearRect(0, 0, w, h)
   ctx.fillStyle = fg
-  for (const s of STARS) {
+  for (const s of STARS.slice(0, Math.min(STARS.length, Math.floor((w * h) / 8000)))) {
     ctx.globalAlpha = 0.2 + 0.5 * s.z * (0.6 + 0.4 * Math.sin(t / 900 + s.p))
     ctx.fillRect(s.x * w, (((s.y * h + (t / 40) * s.z * 0.2) % h) + h) % h, s.z * 2, s.z * 2)
   }
@@ -23,7 +23,7 @@ export function Starfield() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <canvas ref={ref} data-testid="starfield" data-running="false" className="size-full" />
-      <div className="absolute inset-0 bg-background/60" />
+      <div className="absolute inset-0 bg-background/85" />
     </div>
   )
 }

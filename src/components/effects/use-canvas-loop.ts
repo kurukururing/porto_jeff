@@ -16,15 +16,17 @@ export function useCanvasLoop(draw: Draw) {
     let w = 0
     let h = 0
     let raf = 0
+    let last = 0
+    let fg = ''
     let inView = false
     const setRunning = (v: boolean) => canvas.setAttribute('data-running', String(v))
-    const paint = (t: number) => {
-      const fg = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()
-      draw(ctx, w, h, t, fg)
-    }
+    const readColor = () => (fg = getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim())
+    const paint = (t: number) => draw(ctx, w, h, t, fg)
     const tick = (t: number) => {
-      paint(t)
       raf = requestAnimationFrame(tick)
+      if (t - last < 33) return // ~30 fps
+      last = t
+      paint(t)
     }
     const sync = () => {
       const run = !reduced && inView && !document.hidden
@@ -50,9 +52,13 @@ export function useCanvasLoop(draw: Draw) {
     })
     io.observe(canvas)
     // Repaint a static frame when the theme class flips.
-    const mo = new MutationObserver(() => !raf && paint(0))
+    const mo = new MutationObserver(() => {
+      readColor()
+      if (!raf) paint(0)
+    })
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     document.addEventListener('visibilitychange', sync)
+    readColor()
     resize()
     sync()
     return () => {

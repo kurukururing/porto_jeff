@@ -1,9 +1,9 @@
-// Pure CSS (see .marquee in globals.css); the duplicate row is hidden from assistive tech.
+// Pure CSS (see .marquee in globals.css); skills are already exposed as text by the Skills groups, so both rows are aria-hidden.
 export function Marquee({ items }: { items: string[] }) {
-  const row = (hidden: boolean) => (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-3 pr-3">
-      {items.map((s) => (
-        <li key={s} className="whitespace-nowrap rounded-pill border border-border bg-card px-4 py-1 text-sm">
+  const row = (k: string) => (
+    <ul key={k} aria-hidden className="flex shrink-0 gap-3 pr-3">
+      {items.map((s, i) => (
+        <li key={`${s}-${i}`} className="whitespace-nowrap rounded-pill border border-border bg-card px-4 py-1 text-sm">
           {s}
         </li>
       ))}
@@ -12,8 +12,8 @@ export function Marquee({ items }: { items: string[] }) {
   return (
     <div data-testid="marquee" className="marquee mt-12 overflow-hidden">
       <div className="marquee-track flex w-max">
-        {row(false)}
-        {row(true)}
+        {row('a')}
+        {row('b')}
       </div>
     </div>
   )

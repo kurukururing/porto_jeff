@@ -12,6 +12,7 @@ export function RoleRotator({ roles }: { roles: string[] }) {
     const id = setInterval(() => setI((n) => (n + 1) % roles.length), 2500)
     return () => clearInterval(id)
   }, [reduced, roles.length])
+  if (roles.length === 0) return null
   return (
     <p aria-live="off" className="mt-4 font-mono text-label uppercase text-brand-text">
       <span className="sr-only">{roles.join(', ')}</span>

@@ -140,10 +140,16 @@
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* static, wrapped pills: nothing scrolls, so nothing is unreachable by keyboard */
   .marquee-track {
     animation-play-state: paused;
+    width: auto;
+    flex-wrap: wrap;
   }
-  .marquee {
-    overflow-x: auto;
+  .marquee-track > ul {
+    flex-wrap: wrap;
+  }
+  .marquee-track > ul:last-child {
+    display: none;
   }
 }
