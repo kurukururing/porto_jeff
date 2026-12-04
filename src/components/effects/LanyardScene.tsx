@@ -9,6 +9,8 @@ import type { LanyardProps } from './Lanyard'
 
 const SEG = 0.6
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
+const HANG = new THREE.Vector3(0, 1.2, 0)
+const quat = new THREE.Quaternion()
 
 function cardTexture(name: string, roles: string[], photoUrl: string | null) {
   const canvas = document.createElement('canvas')
@@ -76,14 +78,17 @@ function Band({ props }: { props: LanyardProps }) {
     texture.userData.disposed = true
     texture.dispose()
   }, [texture])
-  const rope = useMemo(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(), [])
+  const [rope, body] = useMemo(() => {
+    const css = getComputedStyle(document.documentElement)
+    return [css.getPropertyValue('--primary').trim(), css.getPropertyValue('--card').trim()]
+  }, [])
   const { camera } = useThree()
   const tmp = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
 
   useRopeJoint(anchor, j0, [[0, 0, 0], [0, 0, 0], SEG])
   useRopeJoint(j0, j1, [[0, 0, 0], [0, 0, 0], SEG])
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], SEG])
-  useSphericalJoint(j2, card, [[0, 0, 0], [0, 1.2, 0]])
+  useSphericalJoint(j2, card, [[0, 0, 0], HANG.toArray()])
 
   useEffect(() => {
     document.body.style.cursor = dragged ? 'grabbing' : ''
@@ -99,7 +104,14 @@ function Band({ props }: { props: LanyardProps }) {
       ;[card, j0, j1, j2].forEach((r) => r.current?.wakeUp())
       card.current.setNextKinematicTranslation({ x: v.x - dragged.x, y: v.y - dragged.y, z: v.z - dragged.z })
     }
-    const pts = [anchor, j0, j1, j2, card].map((r) => r.current?.translation())
+    const pts = [anchor, j0, j1, j2].map((r) => r.current?.translation())
+    // Last segment ends at the card's hang point (top edge), not its centre, so the band never crosses the face.
+    if (card.current) {
+      const t = card.current.translation()
+      const r = card.current.rotation()
+      const top = HANG.clone().applyQuaternion(quat.set(r.x, r.y, r.z, r.w))
+      pts.push({ x: t.x + top.x, y: t.y + top.y, z: t.z + top.z })
+    }
     segs.current.forEach((m, i) => {
       const a = pts[i]
       const b = pts[i + 1]
@@ -126,9 +138,7 @@ function Band({ props }: { props: LanyardProps }) {
         <BallCollider args={[0.05]} />
       </RigidBody>
       <RigidBody ref={card} position={[1.8, 2.8 - SEG * 3 - 1.2, 0]} type={dragged ? 'kinematicPosition' : 'dynamic'} linearDamping={1.5} angularDamping={1.5}>
-        <RoundedBox
-          args={[1.6, 2.25, 0.06]}
-          radius={0.08}
+        <group
           onPointerDown={(e) => {
             ;(e.target as Element).setPointerCapture(e.pointerId)
             setDragged(new THREE.Vector3().copy(e.point).sub(new THREE.Vector3().copy(card.current!.translation() as THREE.Vector3)))
@@ -140,8 +150,18 @@ function Band({ props }: { props: LanyardProps }) {
             setDragged(false)
           }}
         >
-          <meshStandardMaterial map={texture} roughness={0.5} />
-        </RoundedBox>
+          <RoundedBox
+            args={[1.6, 2.25, 0.06]}
+            radius={0.08}
+          >
+            <meshStandardMaterial color={body} roughness={0.6} />
+          </RoundedBox>
+          {/* RoundedBox UVs are in world units, not 0..1, so the face texture goes on its own plane. */}
+          <mesh position={[0, 0, 0.031]}>
+            <planeGeometry args={[1.5, 2.15]} />
+            <meshStandardMaterial map={texture} roughness={0.5} />
+          </mesh>
+        </group>
       </RigidBody>
       {[0, 1, 2, 3].map((i) => (
         <mesh key={i} ref={(m) => void (segs.current[i] = m)}>
