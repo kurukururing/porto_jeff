@@ -55,6 +55,8 @@ test.describe('admin projects', () => {
     await page.getByRole('row', { name: new RegExp(slug) }).getByRole('button', { name: 'Hapus' }).click()
     await expect(page.getByRole('alertdialog')).toBeVisible()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Hapus' }).click()
+    // the open dialog aria-hides the table, so a row query is vacuously empty; the dialog closes only once the action finished
+    await expect(page.getByRole('alertdialog')).toBeHidden()
     await expect(page.getByRole('row', { name: new RegExp(slug) })).toHaveCount(0)
     await page.goto('/id')
     await expect(page.getByText('Uji E2E Proyek')).toHaveCount(0)
