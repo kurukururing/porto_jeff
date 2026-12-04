@@ -2,14 +2,16 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
-import { BallCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint, type RapierRigidBody } from '@react-three/rapier'
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint, type RapierRigidBody } from '@react-three/rapier'
+import { createRef, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import type { LanyardProps } from './Lanyard'
+import { LANYARD_BOX, type LanyardProps } from './Lanyard'
 
-const SEG = 0.6
+const SEG = 0.3
+const N = 6 // rope bodies between the fixed anchor and the card
+const TOP = 2.6 // anchor sits above the visible top edge so the strap enters from outside
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
-const HANG = new THREE.Vector3(0, 1.2, 0)
+const HANG = new THREE.Vector3(0, 1.24, 0)
 const quat = new THREE.Quaternion()
 
 function cardTexture(name: string, roles: string[], photoUrl: string | null) {
@@ -65,9 +67,7 @@ function cardTexture(name: string, roles: string[], photoUrl: string | null) {
 
 function Band({ props }: { props: LanyardProps }) {
   const anchor = useRef<RapierRigidBody>(null!)
-  const j0 = useRef<RapierRigidBody>(null!)
-  const j1 = useRef<RapierRigidBody>(null!)
-  const j2 = useRef<RapierRigidBody>(null!)
+  const joints = useMemo(() => Array.from({ length: N }, () => createRef<RapierRigidBody>() as RefObject<RapierRigidBody>), [])
   const card = useRef<RapierRigidBody>(null!)
   const segs = useRef<(THREE.Mesh | null)[]>([])
   const [dragged, setDragged] = useState<THREE.Vector3 | false>(false)
@@ -78,17 +78,21 @@ function Band({ props }: { props: LanyardProps }) {
     texture.userData.disposed = true
     texture.dispose()
   }, [texture])
-  const [rope, body] = useMemo(() => {
+  const [rope, body, metal] = useMemo(() => {
     const css = getComputedStyle(document.documentElement)
-    return [css.getPropertyValue('--primary').trim(), css.getPropertyValue('--card').trim()]
+    return ['--primary', '--card', '--muted-foreground'].map((v) => css.getPropertyValue(v).trim())
   }, [])
   const { camera } = useThree()
   const tmp = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
 
-  useRopeJoint(anchor, j0, [[0, 0, 0], [0, 0, 0], SEG])
-  useRopeJoint(j0, j1, [[0, 0, 0], [0, 0, 0], SEG])
-  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], SEG])
-  useSphericalJoint(j2, card, [[0, 0, 0], HANG.toArray()])
+  // Hooks cannot run in a loop, so the N+1 rope joints are spelled out (N = 6).
+  useRopeJoint(anchor, joints[0], [[0, 0, 0], [0, 0, 0], SEG])
+  useRopeJoint(joints[0], joints[1], [[0, 0, 0], [0, 0, 0], SEG])
+  useRopeJoint(joints[1], joints[2], [[0, 0, 0], [0, 0, 0], SEG])
+  useRopeJoint(joints[2], joints[3], [[0, 0, 0], [0, 0, 0], SEG])
+  useRopeJoint(joints[3], joints[4], [[0, 0, 0], [0, 0, 0], SEG])
+  useRopeJoint(joints[4], joints[5], [[0, 0, 0], [0, 0, 0], SEG])
+  useSphericalJoint(joints[5], card, [[0, 0, 0], HANG.toArray()])
 
   useEffect(() => {
     document.body.style.cursor = dragged ? 'grabbing' : ''
@@ -101,11 +105,11 @@ function Band({ props }: { props: LanyardProps }) {
       v.set(state.pointer.x, state.pointer.y, 0.5).unproject(camera)
       dir.copy(v).sub(camera.position).normalize()
       v.add(dir.multiplyScalar(camera.position.length()))
-      ;[card, j0, j1, j2].forEach((r) => r.current?.wakeUp())
+      ;[card, ...joints].forEach((r) => r.current?.wakeUp())
       card.current.setNextKinematicTranslation({ x: v.x - dragged.x, y: v.y - dragged.y, z: v.z - dragged.z })
     }
-    const pts = [anchor, j0, j1, j2].map((r) => r.current?.translation())
-    // Last segment ends at the card's hang point (top edge), not its centre, so the band never crosses the face.
+    const pts = [anchor, ...joints].map((r) => r.current?.translation())
+    // Last segment ends at the card's hang ring, not its centre, so the band never crosses the face.
     if (card.current) {
       const t = card.current.translation()
       const r = card.current.rotation()
@@ -120,24 +124,22 @@ function Band({ props }: { props: LanyardProps }) {
       tmp[1].set(b.x, b.y, b.z)
       tmp[2].copy(tmp[1]).sub(tmp[0])
       m.position.copy(tmp[0]).addScaledVector(tmp[2], 0.5)
-      m.scale.y = tmp[2].length()
+      m.scale.y = tmp[2].length() * 1.08 // slight overlap hides gaps at bends
       m.quaternion.setFromUnitVectors(Y_AXIS, tmp[2].normalize())
     })
   })
 
   return (
     <>
-      <RigidBody ref={anchor} type="fixed" position={[0, 2.8, 0]} />
-      <RigidBody ref={j0} position={[0.4, 2.8 - SEG, 0]} linearDamping={2} angularDamping={2}>
-        <BallCollider args={[0.05]} />
-      </RigidBody>
-      <RigidBody ref={j1} position={[0.8, 2.8 - SEG * 2, 0]} linearDamping={2} angularDamping={2}>
-        <BallCollider args={[0.05]} />
-      </RigidBody>
-      <RigidBody ref={j2} position={[1.2, 2.8 - SEG * 3, 0]} linearDamping={2} angularDamping={2}>
-        <BallCollider args={[0.05]} />
-      </RigidBody>
-      <RigidBody ref={card} position={[1.8, 2.8 - SEG * 3 - 1.2, 0]} type={dragged ? 'kinematicPosition' : 'dynamic'} linearDamping={1.5} angularDamping={1.5}>
+      <RigidBody ref={anchor} type="fixed" position={[0, TOP, 0]} />
+      {joints.map((ref, i) => (
+        // Slight x offset gives the idle sway something to settle out of.
+        <RigidBody key={i} ref={ref} position={[0.03 * (i + 1), TOP - SEG * (i + 1), 0]} linearDamping={0.6} angularDamping={0.6}>
+          <BallCollider args={[0.08]} density={20} />
+        </RigidBody>
+      ))}
+      <RigidBody ref={card} colliders={false} position={[0.2, TOP - SEG * N - HANG.y, 0]} type={dragged ? 'kinematicPosition' : 'dynamic'} linearDamping={0.4} angularDamping={1.5}>
+        <CuboidCollider args={[0.8, 1.125, 0.03]} density={0.3} />
         <group
           onPointerDown={(e) => {
             ;(e.target as Element).setPointerCapture(e.pointerId)
@@ -150,10 +152,7 @@ function Band({ props }: { props: LanyardProps }) {
             setDragged(false)
           }}
         >
-          <RoundedBox
-            args={[1.6, 2.25, 0.06]}
-            radius={0.08}
-          >
+          <RoundedBox args={[1.6, 2.25, 0.06]} radius={0.08}>
             <meshStandardMaterial color={body} roughness={0.6} />
           </RoundedBox>
           {/* RoundedBox UVs are in world units, not 0..1, so the face texture goes on its own plane. */}
@@ -161,12 +160,20 @@ function Band({ props }: { props: LanyardProps }) {
             <planeGeometry args={[1.5, 2.15]} />
             <meshStandardMaterial map={texture} roughness={0.5} />
           </mesh>
+          {/* Metal clip on the card's top edge plus the ring the band threads through. */}
+          <RoundedBox args={[0.3, 0.2, 0.1]} radius={0.03} position={[0, 1.13, 0]}>
+            <meshStandardMaterial color={metal} metalness={0.8} roughness={0.35} />
+          </RoundedBox>
+          <mesh position={[0, 1.24, 0]}>
+            <torusGeometry args={[0.07, 0.022, 12, 24]} />
+            <meshStandardMaterial color={metal} metalness={0.8} roughness={0.35} />
+          </mesh>
         </group>
       </RigidBody>
-      {[0, 1, 2, 3].map((i) => (
+      {Array.from({ length: N + 1 }, (_, i) => (
         <mesh key={i} ref={(m) => void (segs.current[i] = m)}>
-          <cylinderGeometry args={[0.04, 0.04, 1, 8]} />
-          <meshStandardMaterial color={rope} />
+          <boxGeometry args={[0.12, 1, 0.015]} />
+          <meshStandardMaterial color={rope} roughness={0.7} />
         </mesh>
       ))}
     </>
@@ -195,7 +202,7 @@ export default function LanyardScene({ fallback, ...props }: LanyardProps & { fa
   const active = useActive(box)
   const [ready, setReady] = useState(false)
   return (
-    <div ref={box} className="relative h-[28rem] w-full">
+    <div ref={box} className={LANYARD_BOX}>
       {!ready && <div className="absolute inset-0">{fallback}</div>}
       <Canvas
         dpr={[1, 2]}
