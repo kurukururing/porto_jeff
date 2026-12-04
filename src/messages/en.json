@@ -136,6 +136,9 @@
       "learning": "Learnings"
     }
   },
+  "preloader": {
+    "skip": "Skip"
+  },
   "whatsapp": {
     "label": "Chat on WhatsApp",
     "greeting": "Hello Gregorius, I saw your portfolio and would like to talk."

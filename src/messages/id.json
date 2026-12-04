@@ -136,6 +136,9 @@
       "learning": "Pembelajaran"
     }
   },
+  "preloader": {
+    "skip": "Lewati"
+  },
   "whatsapp": {
     "label": "Chat via WhatsApp",
     "greeting": "Halo Gregorius, saya melihat portofolio Anda dan ingin berdiskusi."

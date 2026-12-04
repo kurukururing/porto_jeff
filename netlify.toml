@@ -1,6 +1,7 @@
-# Netlify auto-detects Next.js 16 (OpenNext adapter); no plugin needed.
+# Netlify auto-installs the Next.js runtime (@netlify/plugin-nextjs, OpenNext); publish must point at .next for it to engage.
 [build]
   command = "npm run build"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
