@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
+process.loadEnvFile('.env.local') // admin e2e needs ADMIN_* and Supabase keys
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
