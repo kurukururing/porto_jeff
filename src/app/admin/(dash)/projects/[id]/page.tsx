@@ -1,8 +1,12 @@
+import { ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { ProjectForm } from '@/components/admin/ProjectForm'
 import { ProjectImagesEditor } from '@/components/admin/ProjectImagesEditor'
 import { ProjectSectionsEditor } from '@/components/admin/ProjectSectionsEditor'
+import { PageHeader, Panel, StatusBadge } from '@/components/admin/ui'
+import { Button } from '@/components/ui/button'
 import { getAdminProjectDetail, getAdminSkills } from '@/lib/admin-projects'
 import { setProjectCover, updateProject } from '../actions'
 
@@ -14,21 +18,41 @@ export default async function EditProjectPage({ params }: PageProps<'/admin/proj
   const [skills, p] = await Promise.all([getAdminSkills(), getAdminProjectDetail(id)])
   if (!p) notFound()
   return (
-    <div className="grid gap-6">
-      <h1 className="font-display text-h2 italic">Edit project</h1>
+    <>
+      <PageHeader
+        label={`Project · ${p.slug}`}
+        title="Edit project"
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone={p.status === 'published' ? 'success' : 'warning'}>{p.status === 'published' ? 'Published' : 'Draft'}</StatusBadge>
+            <span className="text-foreground">{p.title_id}</span>
+          </span>
+        }
+      >
+        <Button asChild variant="ghost">
+          <Link href="/admin/projects">
+            <ArrowLeft aria-hidden /> Semua project
+          </Link>
+        </Button>
+      </PageHeader>
       <ProjectForm action={updateProject.bind(null, id)} skills={skills} project={p} skillIds={p.skill_ids} />
-      <section className="grid gap-4">
-        <h2 className="text-lg font-medium">Cover</h2>
-        <ImageUpload label="Cover" action={setProjectCover.bind(null, id)} currentUrl={p.cover_url} currentAlt={p.cover_alt} />
-      </section>
-      <section className="grid gap-4">
-        <h2 className="text-lg font-medium">Galeri</h2>
-        <ProjectImagesEditor projectId={id} images={p.images} />
-      </section>
-      <section className="grid gap-4">
-        <h2 className="text-lg font-medium">Studi kasus</h2>
-        <ProjectSectionsEditor projectId={id} sections={p.sections} />
-      </section>
-    </div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel title="Cover" label="05 · Media" description="Gambar utama di kartu dan halaman detail. 16:10, maks 2 MB.">
+          <div className="p-5 sm:p-6">
+            <ImageUpload label="Cover" action={setProjectCover.bind(null, id)} currentUrl={p.cover_url} currentAlt={p.cover_alt} />
+          </div>
+        </Panel>
+        <Panel title="Galeri" label="06 · Media" description="Urutan di sini sama dengan urutan di halaman detail.">
+          <div className="p-5 sm:p-6">
+            <ProjectImagesEditor projectId={id} images={p.images} />
+          </div>
+        </Panel>
+      </div>
+      <Panel title="Studi kasus" label="07 · Narasi" description="Bagian yang kosong tidak ditampilkan di situs.">
+        <div className="p-5 sm:p-6">
+          <ProjectSectionsEditor projectId={id} sections={p.sections} />
+        </div>
+      </Panel>
+    </>
   )
 }
