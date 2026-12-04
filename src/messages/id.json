@@ -29,7 +29,22 @@
     },
     "skills": {
       "label": "Keahlian",
-      "title": "Yang saya kuasai"
+      "title": "Yang saya kuasai",
+      "categories": {
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "database": "Database",
+        "uiux": "UI/UX",
+        "tools": "Tools"
+      },
+      "fullstack": {
+        "name": "Full Stack",
+        "desc": "Membangun aplikasi web dari antarmuka hingga API dan database."
+      },
+      "uiux": {
+        "name": "UI/UX",
+        "desc": "Riset, wireframe, hingga prototipe yang teruji pada pengguna."
+      }
     },
     "projects": {
       "label": "Project",
@@ -41,15 +56,28 @@
     },
     "experience": {
       "label": "Pengalaman",
-      "title": "Perjalanan saya"
+      "title": "Perjalanan saya",
+      "kinds": {
+        "work": "Kerja",
+        "education": "Pendidikan",
+        "organization": "Organisasi"
+      },
+      "present": "Sekarang"
     },
     "credentials": {
       "label": "Kredensial",
-      "title": "Sertifikat dan pendidikan"
+      "title": "Sertifikat dan pendidikan",
+      "verify": "Verifikasi",
+      "imagePlaceholder": "[Gambar sertifikat]"
     },
     "contact": {
       "label": "Kontak",
       "title": "Mari bekerja sama"
     }
+  },
+  "lightbox": {
+    "prev": "Gambar sebelumnya",
+    "next": "Gambar berikutnya",
+    "close": "Tutup"
   }
 }

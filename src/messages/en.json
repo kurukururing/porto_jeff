@@ -29,7 +29,22 @@
     },
     "skills": {
       "label": "Skills",
-      "title": "What I work with"
+      "title": "What I work with",
+      "categories": {
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "database": "Database",
+        "uiux": "UI/UX",
+        "tools": "Tools"
+      },
+      "fullstack": {
+        "name": "Full Stack",
+        "desc": "Building web apps from interface to API and database."
+      },
+      "uiux": {
+        "name": "UI/UX",
+        "desc": "Research, wireframes, and prototypes tested with users."
+      }
     },
     "projects": {
       "label": "Projects",
@@ -41,15 +56,28 @@
     },
     "experience": {
       "label": "Experience",
-      "title": "My journey"
+      "title": "My journey",
+      "kinds": {
+        "work": "Work",
+        "education": "Education",
+        "organization": "Organization"
+      },
+      "present": "Present"
     },
     "credentials": {
       "label": "Credentials",
-      "title": "Certificates and education"
+      "title": "Certificates and education",
+      "verify": "Verify",
+      "imagePlaceholder": "[Certificate image]"
     },
     "contact": {
       "label": "Contact",
       "title": "Let's work together"
     }
+  },
+  "lightbox": {
+    "prev": "Previous image",
+    "next": "Next image",
+    "close": "Close"
   }
 }
