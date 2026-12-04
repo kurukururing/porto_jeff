@@ -43,7 +43,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
             <PointerEffects />
             <Navbar />
             {children}
-            <Footer />
+            <Footer locale={locale} />
             {waUrl && <WhatsAppButton href={waUrl} label={t('label')} />}
           </Providers>
         </NextIntlClientProvider>

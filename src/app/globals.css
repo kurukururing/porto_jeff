@@ -285,3 +285,60 @@
     position: static !important;
   }
 }
+
+/* Footer texture: faint grid fading out from the top-centre glow. */
+.footer-grid {
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% 0%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 100% 100%, 56px 56px, 56px 56px;
+  background-position: 0 0, center top, center top;
+  mask-image: linear-gradient(to bottom, black, transparent 55%, transparent 75%, black);
+}
+/* Giant italic wordmark: outline layer + gradient fill layer stacked in one grid cell; cut off by the footer's bottom edge. */
+.footer-mark {
+  display: grid;
+  height: 0.68em;
+  overflow: clip;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 33vw;
+  justify-items: center;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+.footer-mark > span {
+  grid-area: 1 / 1;
+  padding-inline: 0.12em;
+}
+.footer-mark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.footer-mark-fill {
+  background-image: var(--brand-gradient);
+  background-clip: text;
+  color: transparent;
+  mask-image: linear-gradient(to bottom, black 15%, transparent 85%);
+}
+/* Scroll-driven: the fill wipes up over the outline as the footer enters. Fine pointers only, never under reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .footer-mark-fill {
+      animation: mark-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes mark-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
