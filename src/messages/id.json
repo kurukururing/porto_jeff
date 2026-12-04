@@ -1,3 +1,52 @@
 {
-  "common": { "theme": "Ganti tema", "language": "Ganti bahasa" }
+  "common": {
+    "theme": "Ganti tema",
+    "language": "Ganti bahasa"
+  },
+  "nav": {
+    "about": "Tentang",
+    "skills": "Keahlian",
+    "projects": "Project",
+    "experience": "Pengalaman",
+    "contact": "Kontak",
+    "cta": "Hubungi",
+    "menu": "Menu"
+  },
+  "footer": {
+    "rights": "Seluruh hak cipta dilindungi."
+  },
+  "sections": {
+    "hero": {
+      "label": "Halo",
+      "title": "Gregorius Frederick Jefferson"
+    },
+    "about": {
+      "label": "Tentang",
+      "title": "Tentang saya"
+    },
+    "skills": {
+      "label": "Keahlian",
+      "title": "Yang saya kuasai"
+    },
+    "projects": {
+      "label": "Project",
+      "title": "Karya pilihan"
+    },
+    "caseStudies": {
+      "label": "Studi kasus",
+      "title": "Proses di balik desain"
+    },
+    "experience": {
+      "label": "Pengalaman",
+      "title": "Perjalanan saya"
+    },
+    "credentials": {
+      "label": "Kredensial",
+      "title": "Sertifikat dan pendidikan"
+    },
+    "contact": {
+      "label": "Kontak",
+      "title": "Mari bekerja sama"
+    }
+  }
 }

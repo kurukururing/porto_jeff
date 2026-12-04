@@ -1,3 +1,52 @@
 {
-  "common": { "theme": "Toggle theme", "language": "Switch language" }
+  "common": {
+    "theme": "Toggle theme",
+    "language": "Switch language"
+  },
+  "nav": {
+    "about": "About",
+    "skills": "Skills",
+    "projects": "Projects",
+    "experience": "Experience",
+    "contact": "Contact",
+    "cta": "Contact me",
+    "menu": "Menu"
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  },
+  "sections": {
+    "hero": {
+      "label": "Hello",
+      "title": "Gregorius Frederick Jefferson"
+    },
+    "about": {
+      "label": "About",
+      "title": "About me"
+    },
+    "skills": {
+      "label": "Skills",
+      "title": "What I work with"
+    },
+    "projects": {
+      "label": "Projects",
+      "title": "Selected work"
+    },
+    "caseStudies": {
+      "label": "Case studies",
+      "title": "The process behind the design"
+    },
+    "experience": {
+      "label": "Experience",
+      "title": "My journey"
+    },
+    "credentials": {
+      "label": "Credentials",
+      "title": "Certificates and education"
+    },
+    "contact": {
+      "label": "Contact",
+      "title": "Let's work together"
+    }
+  }
 }
