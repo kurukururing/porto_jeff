@@ -1,7 +1,6 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { type ComponentType, useEffect, useState, useSyncExternalStore } from 'react'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 
 export type LanyardProps = { name: string; roles: string[]; label: string; photoUrl: string | null }
@@ -14,7 +13,7 @@ const Static = ({ label, lazy }: { label: string; lazy?: boolean }) => (
   </div>
 )
 
-const Scene = dynamic(() => import('./LanyardScene'), { ssr: false, loading: () => null })
+type SceneType = ComponentType<LanyardProps & { fallback: React.ReactNode }>
 
 const noop = () => () => {}
 const wide = () => matchMedia('(min-width: 1024px)').matches
@@ -32,16 +31,18 @@ export function Lanyard(props: LanyardProps) {
   const reduced = useReducedMotion()
   const isWide = useSyncExternalStore(noop, wide, () => false)
   const hasGl = useSyncExternalStore(noop, webgl, () => false)
-  const [idle, setIdle] = useState(false)
+  // Client-only dynamic import; the scene is swapped in only once its chunk has arrived.
+  const [Scene, setScene] = useState<SceneType | null>(null)
   const on = !reduced && isWide && hasGl
   useEffect(() => {
     if (!on) return
     // Safari lacks requestIdleCallback.
     const ric = 'requestIdleCallback' in window
-    const id = ric ? window.requestIdleCallback(() => setIdle(true)) : window.setTimeout(() => setIdle(true), 200)
+    const load = () => void import('./LanyardScene').then((m) => setScene(() => m.default))
+    const id = ric ? window.requestIdleCallback(load, { timeout: 1000 }) : window.setTimeout(load, 200)
     return () => (ric ? window.cancelIdleCallback(id) : clearTimeout(id))
   }, [on])
   // Scene's own Suspense/loading is invisible, so the static card stays until the chunk mounts.
-  if (!on || !idle) return <Static label={props.label} lazy={!isWide} />
+  if (!on || !Scene) return <Static label={props.label} lazy={!isWide} />
   return <Scene {...props} fallback={<Static label={props.label} />} />
 }

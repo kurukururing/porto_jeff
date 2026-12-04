@@ -22,6 +22,7 @@ test.describe('narrow viewport', () => {
 
 test.describe('desktop viewport', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+  test.setTimeout(60_000) // software WebGL + dev compile are slow when workers run in parallel
 
   test('canvas replaces the static card and never traps scroll', async ({ page }) => {
     const errors: string[] = []
@@ -29,10 +30,41 @@ test.describe('desktop viewport', () => {
     await open(page)
     const canvas = scene(page)
     await expect(page.locator('#hero img[src*="lanyard-static"]')).toBeAttached()
-    await expect(canvas).toBeVisible({ timeout: 15_000 })
+    await expect(canvas).toBeVisible({ timeout: 40_000 })
     await expect(canvas).toHaveCSS('touch-action', 'pan-y')
     await expect(canvas).toHaveAttribute('aria-hidden', 'true')
     expect(errors).toEqual([])
+  })
+})
+
+test.describe('chunk still loading', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
+  test.setTimeout(60_000) // software WebGL + dev compile are slow when workers run in parallel
+
+  test('static card stays put at the same height until the 3d chunk arrives', async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    let held!: () => void
+    const heldSeen = new Promise<void>((r) => (held = r))
+    await page.route('**/_next/static/**/*.js', async (route) => {
+      const res = await route.fetch()
+      if ((await res.text()).includes('WebGLRenderer')) {
+        held()
+        await gate
+      }
+      await route.fulfill({ response: res })
+    })
+    await page.goto('/id')
+    await heldSeen // the idle callback has requested the chunk
+    const img = page.locator('#hero img[src*="lanyard-static"]')
+    const box = img.locator('xpath=..')
+    await expect(img).toBeVisible()
+    const h = (await box.boundingBox())!.height
+    await expect(scene(page)).toHaveCount(0)
+    expect((await box.boundingBox())!.height).toBe(h)
+    release()
+    await expect(scene(page)).toBeVisible({ timeout: 40_000 })
+    expect((await scene(page).locator('xpath=..').boundingBox())!.height).toBe(h)
   })
 })
 
