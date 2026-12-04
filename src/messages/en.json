@@ -1,3 +1,144 @@
 {
-  "common": { "theme": "Toggle theme", "language": "Switch language" }
+  "common": {
+    "theme": "Toggle theme",
+    "language": "Switch language"
+  },
+  "nav": {
+    "about": "About",
+    "skills": "Skills",
+    "projects": "Projects",
+    "experience": "Experience",
+    "contact": "Contact",
+    "cta": "Contact me",
+    "menu": "Menu"
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  },
+  "sections": {
+    "hero": {
+      "label": "Hello",
+      "ctaProjects": "View Projects",
+      "ctaCv": "Download CV",
+      "cardLabel": "ID card"
+    },
+    "about": {
+      "label": "About",
+      "title": "About me",
+      "photoPlaceholder": "[Photo 4:5]"
+    },
+    "skills": {
+      "label": "Skills",
+      "title": "What I work with",
+      "categories": {
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "database": "Database",
+        "uiux": "UI/UX",
+        "tools": "Tools"
+      },
+      "fullstack": {
+        "name": "Full Stack",
+        "desc": "Building web apps from interface to API and database."
+      },
+      "uiux": {
+        "name": "UI/UX",
+        "desc": "Research, wireframes, and prototypes tested with users."
+      }
+    },
+    "projects": {
+      "label": "Projects",
+      "title": "Selected work",
+      "filterLabel": "Filter projects",
+      "filters": {
+        "all": "All",
+        "fullstack": "Full Stack",
+        "uiux": "UI/UX"
+      },
+      "searchLabel": "Search projects",
+      "searchPlaceholder": "Search title or tech",
+      "empty": "No matching projects.",
+      "reset": "Reset filter",
+      "coverPlaceholder": "[Cover 16:10]"
+    },
+    "caseStudies": {
+      "label": "Case studies",
+      "title": "The process behind the design",
+      "read": "Read case study"
+    },
+    "experience": {
+      "label": "Experience",
+      "title": "My journey",
+      "kinds": {
+        "work": "Work",
+        "education": "Education",
+        "organization": "Organization"
+      },
+      "present": "Present"
+    },
+    "credentials": {
+      "label": "Credentials",
+      "title": "Certificates and education",
+      "verify": "Verify",
+      "imagePlaceholder": "[Certificate image]"
+    },
+    "contact": {
+      "label": "Contact",
+      "title": "Let's work together",
+      "lead": "Got a project or an idea? Send a message and I will reply soon.",
+      "email": "Email",
+      "cv": "Download CV",
+      "name": "Name",
+      "emailField": "Email",
+      "message": "Message",
+      "send": "Send message",
+      "socials": "Socials"
+    }
+  },
+  "lightbox": {
+    "prev": "Previous image",
+    "next": "Next image",
+    "close": "Close"
+  },
+  "project": {
+    "home": "Home",
+    "projects": "Projects",
+    "breadcrumb": "Breadcrumb",
+    "back": "Back to projects",
+    "role": "Role",
+    "year": "Year",
+    "tech": "Tech",
+    "github": "GitHub",
+    "demo": "Demo",
+    "figma": "Figma",
+    "figmaEmbed": "Figma prototype",
+    "gallery": "Gallery",
+    "coverPlaceholder": "[Cover 16:10]",
+    "next": "Next project",
+    "sections": {
+      "problem": "Problem",
+      "research": "Research",
+      "persona": "Persona",
+      "flow": "Flow",
+      "wireframe": "Wireframe",
+      "final": "Final design",
+      "result": "Outcome",
+      "learning": "Learnings"
+    }
+  },
+  "meta": {
+    "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
+    "description": "Portfolio of Gregorius Frederick Jefferson: full stack projects, UI/UX case studies, and experience."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address you opened does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "The page failed to load. Please try again.",
+    "retry": "Try again",
+    "home": "Back to home"
+  }
 }

@@ -1,3 +1,144 @@
 {
-  "common": { "theme": "Ganti tema", "language": "Ganti bahasa" }
+  "common": {
+    "theme": "Ganti tema",
+    "language": "Ganti bahasa"
+  },
+  "nav": {
+    "about": "Tentang",
+    "skills": "Keahlian",
+    "projects": "Project",
+    "experience": "Pengalaman",
+    "contact": "Kontak",
+    "cta": "Hubungi",
+    "menu": "Menu"
+  },
+  "footer": {
+    "rights": "Seluruh hak cipta dilindungi."
+  },
+  "sections": {
+    "hero": {
+      "label": "Halo",
+      "ctaProjects": "Lihat Project",
+      "ctaCv": "Unduh CV",
+      "cardLabel": "Kartu identitas"
+    },
+    "about": {
+      "label": "Tentang",
+      "title": "Tentang saya",
+      "photoPlaceholder": "[Foto 4:5]"
+    },
+    "skills": {
+      "label": "Keahlian",
+      "title": "Yang saya kuasai",
+      "categories": {
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "database": "Database",
+        "uiux": "UI/UX",
+        "tools": "Tools"
+      },
+      "fullstack": {
+        "name": "Full Stack",
+        "desc": "Membangun aplikasi web dari antarmuka hingga API dan database."
+      },
+      "uiux": {
+        "name": "UI/UX",
+        "desc": "Riset, wireframe, hingga prototipe yang teruji pada pengguna."
+      }
+    },
+    "projects": {
+      "label": "Project",
+      "title": "Karya pilihan",
+      "filterLabel": "Filter project",
+      "filters": {
+        "all": "Semua",
+        "fullstack": "Full Stack",
+        "uiux": "UI/UX"
+      },
+      "searchLabel": "Cari project",
+      "searchPlaceholder": "Cari judul atau teknologi",
+      "empty": "Tidak ada project yang cocok.",
+      "reset": "Reset filter",
+      "coverPlaceholder": "[Cover 16:10]"
+    },
+    "caseStudies": {
+      "label": "Studi kasus",
+      "title": "Proses di balik desain",
+      "read": "Baca studi kasus"
+    },
+    "experience": {
+      "label": "Pengalaman",
+      "title": "Perjalanan saya",
+      "kinds": {
+        "work": "Kerja",
+        "education": "Pendidikan",
+        "organization": "Organisasi"
+      },
+      "present": "Sekarang"
+    },
+    "credentials": {
+      "label": "Kredensial",
+      "title": "Sertifikat dan pendidikan",
+      "verify": "Verifikasi",
+      "imagePlaceholder": "[Gambar sertifikat]"
+    },
+    "contact": {
+      "label": "Kontak",
+      "title": "Mari bekerja sama",
+      "lead": "Punya proyek atau ide? Kirim pesan, saya balas secepatnya.",
+      "email": "Email",
+      "cv": "Unduh CV",
+      "name": "Nama",
+      "emailField": "Email",
+      "message": "Pesan",
+      "send": "Kirim pesan",
+      "socials": "Sosial"
+    }
+  },
+  "lightbox": {
+    "prev": "Gambar sebelumnya",
+    "next": "Gambar berikutnya",
+    "close": "Tutup"
+  },
+  "project": {
+    "home": "Beranda",
+    "projects": "Project",
+    "breadcrumb": "Breadcrumb",
+    "back": "Kembali ke project",
+    "role": "Peran",
+    "year": "Tahun",
+    "tech": "Teknologi",
+    "github": "GitHub",
+    "demo": "Demo",
+    "figma": "Figma",
+    "figmaEmbed": "Prototipe Figma",
+    "gallery": "Galeri",
+    "coverPlaceholder": "[Cover 16:10]",
+    "next": "Project berikutnya",
+    "sections": {
+      "problem": "Masalah",
+      "research": "Riset",
+      "persona": "Persona",
+      "flow": "Alur",
+      "wireframe": "Wireframe",
+      "final": "Desain akhir",
+      "result": "Hasil",
+      "learning": "Pembelajaran"
+    }
+  },
+  "meta": {
+    "title": "Gregorius Frederick Jefferson | Full Stack Developer & UI/UX Designer",
+    "description": "Portofolio Gregorius Frederick Jefferson: proyek full stack, studi kasus UI/UX, dan pengalaman."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "text": "Alamat yang kamu buka tidak ada atau sudah dipindahkan.",
+    "home": "Kembali ke beranda"
+  },
+  "error": {
+    "title": "Terjadi kesalahan",
+    "text": "Halaman gagal dimuat. Coba lagi sebentar.",
+    "retry": "Coba lagi",
+    "home": "Kembali ke beranda"
+  }
 }

@@ -24,6 +24,7 @@
   --text-h2--line-height: 1;
   --text-label: 0.75rem;
   --text-label--letter-spacing: 0.2em;
+  --spacing-section: clamp(80px, 12vw, 160px);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);

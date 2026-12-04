@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+const headings = ['Masalah', 'Riset', 'Persona', 'Alur', 'Wireframe', 'Desain akhir', 'Hasil', 'Pembelajaran']
+
+test('case study sections render, empty ones are hidden', async ({ page }) => {
+  await page.goto('/id/projects/nama-project-4')
+  for (const h of headings) await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible()
+  await page.goto('/id/projects/nama-project-5')
+  await expect(page.getByRole('heading', { name: 'Masalah', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Riset', exact: true })).toHaveCount(0)
+})
+
+test('links only when set; figma embed only for proto', async ({ page }) => {
+  await page.goto('/id/projects/nama-project-2')
+  await expect(page.getByRole('main').getByRole('link', { name: 'GitHub' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Demo' })).toHaveCount(0)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await page.goto('/id/projects/nama-project-4')
+  await expect(page.locator('iframe[title]')).toHaveCount(1)
+  await page.goto('/id/projects/nama-project-5')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Figma' })).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('breadcrumb, back link, next project, title, hreflang', async ({ page }) => {
+  await page.goto('/id/projects/nama-project-4')
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Beranda')
+  await expect(page.getByRole('link', { name: /Kembali/ })).toHaveAttribute('href', '/id#projects')
+  await expect(page.getByRole('link', { name: /Project berikutnya/ })).toBeVisible()
+  await expect(page).toHaveTitle(/Nama Project 4.* — Gregorius Frederick Jefferson/)
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/en\/projects\/nama-project-4$/)
+})
+
+test('no og:image when cover is not set', async ({ page }) => {
+  // seed covers are null; cover-less project must not emit a broken og:image
+  await page.goto('/id/projects/nama-project-4')
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0)
+})
+
+for (const slug of ['draft-placeholder', 'tidak-ada']) {
+  test(`404 for ${slug}`, async ({ page }) => {
+    const res = await page.goto(`/id/projects/${slug}`)
+    expect(res?.status()).toBe(404)
+  })
+}
+
+test('locale switch keeps the slug', async ({ page }) => {
+  await page.goto('/id/projects/nama-project-4', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Ganti bahasa' }).first().click()
+  await expect(page).toHaveURL(/\/en\/projects\/nama-project-4/)
+})
