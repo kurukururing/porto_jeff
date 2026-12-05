@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { locale as rootLocale } from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
+import { DotField } from '@/components/effects/DotField'
 import { PointerEffects } from '@/components/effects/PointerEffects'
 import { Preloader } from '@/components/effects/Preloader'
 import { Footer } from '@/components/layout/Footer'
@@ -41,6 +42,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
           <Providers>
             <Preloader />
             <PointerEffects />
+            <DotField />
             <Navbar />
             {children}
             <Footer locale={locale} />
