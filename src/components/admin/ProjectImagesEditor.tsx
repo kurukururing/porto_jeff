@@ -1,8 +1,10 @@
 'use client'
 
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { addProjectImage, removeProjectImage, reorderProjectImages } from '@/app/admin/(dash)/projects/actions'
+import { FieldError } from '@/components/admin/EntityForm'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { Button } from '@/components/ui/button'
 
@@ -29,31 +31,36 @@ export function ProjectImagesEditor({ projectId, images }: { projectId: string; 
   }
 
   return (
-    <div className="grid gap-4">
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+    <div className="grid gap-5">
+      {error && <FieldError>{error}</FieldError>}
+      {images.length === 0 ? (
+        <p className="rounded-input border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Belum ada gambar galeri.</p>
+      ) : (
+        <ol className="grid gap-2">
+          {images.map((img, i) => (
+            <li key={img.id} className="flex items-center gap-3 rounded-input border border-border bg-background/60 p-2">
+              <span aria-hidden className="w-5 text-center font-mono text-xs text-muted-foreground">{i + 1}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of a remote storage URL */}
+              <img src={img.url} alt={img.alt} className="h-12 w-[4.5rem] shrink-0 rounded-[6px] object-cover" />
+              <p className="min-w-0 flex-1 truncate text-sm">{img.alt}</p>
+              <div className="flex shrink-0">
+                <Button type="button" variant="ghost" size="icon-sm" disabled={pending || i === 0} onClick={() => move(i, -1)} aria-label={`Naikkan ${img.alt}`}>
+                  <ArrowUp />
+                </Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={pending || i === images.length - 1} onClick={() => move(i, 1)} aria-label={`Turunkan ${img.alt}`}>
+                  <ArrowDown />
+                </Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={pending} onClick={() => run(() => removeProjectImage(img.id))} aria-label={`Hapus gambar ${img.alt}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
-      <ul className="grid gap-3">
-        {images.map((img, i) => (
-          <li key={img.id} className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-card p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of a remote storage URL */}
-            <img src={img.url} alt={img.alt} className="h-16 w-24 rounded-input object-cover" />
-            <p className="min-w-0 flex-1 truncate text-sm">{img.alt}</p>
-            <Button type="button" variant="outline" size="sm" disabled={pending || i === 0} onClick={() => move(i, -1)} aria-label={`Naikkan ${img.alt}`}>
-              Naik
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={pending || i === images.length - 1} onClick={() => move(i, 1)} aria-label={`Turunkan ${img.alt}`}>
-              Turun
-            </Button>
-            <Button type="button" variant="destructive" size="sm" disabled={pending} onClick={() => run(() => removeProjectImage(img.id))} aria-label={`Hapus gambar ${img.alt}`}>
-              Hapus
-            </Button>
-          </li>
-        ))}
-      </ul>
-      <ImageUpload label="Gambar galeri" action={addProjectImage.bind(null, projectId)} />
+      <div className="border-t border-border pt-5">
+        <ImageUpload label="Gambar galeri" action={addProjectImage.bind(null, projectId)} />
+      </div>
     </div>
   )
 }

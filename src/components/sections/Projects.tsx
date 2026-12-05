@@ -5,10 +5,10 @@ import { ProjectCard } from '@/components/project/ProjectCard'
 import { ProjectFilters } from '@/components/project/ProjectFilters'
 import { getProjects } from '@/lib/content/projects'
 import { pick, type Locale } from '@/lib/i18n-field'
+import { PROJECT_CATEGORY } from '@/lib/site'
 
 export async function Projects({ locale }: { locale: Locale }) {
   const [t, projects] = await Promise.all([getTranslations('sections.projects'), getProjects()])
-  const category = { fullstack: 'Full Stack', uiux: 'UI/UX', both: 'Full Stack · UI/UX' }
   const items = projects.map((p) => ({
     slug: p.slug,
     type: p.type,
@@ -17,7 +17,7 @@ export async function Projects({ locale }: { locale: Locale }) {
     skills: p.skills,
     title: pick(p, 'title', locale),
     summary: pick(p, 'summary', locale),
-    category: category[p.type],
+    category: PROJECT_CATEGORY[p.type],
     cover_url: p.cover_url,
     cover_alt: p.cover_alt,
     featured: p.featured,

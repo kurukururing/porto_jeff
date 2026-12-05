@@ -32,7 +32,8 @@ test.describe('motion allowed', () => {
   test('canvas runs only while visible', async ({ page }) => {
     await ready(page)
     await expect(field(page)).toHaveAttribute('data-running', 'true')
-    await scrollEdge(page, true)
+    // Scroll to the contact section, not the page bottom: on mobile the footer pushes it off-screen.
+    await page.getByTestId('starfield').scrollIntoViewIfNeeded()
     await expect(field(page)).toHaveAttribute('data-running', 'false')
     await expect(page.getByTestId('starfield')).toHaveAttribute('data-running', 'true')
   })

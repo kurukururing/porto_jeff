@@ -1,5 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { type ActionResult, fail } from '@/lib/action-result'
 import { createServerClient } from '@/lib/supabase/server'
 import { type UploadRule, uploadMessage, validateUpload } from '@/lib/upload-rules'
 
@@ -38,4 +40,31 @@ export async function uploadImage(fd: FormData): Promise<{ url: string; alt: str
   } catch (e) {
     return { ok: false, fieldErrors: { file: [e instanceof Error ? e.message : 'Gagal mengunggah'] } }
   }
+}
+
+/**
+ * Upload fd's image and point `table`.urlCol/altCol of row id at it, then remove the old file.
+ * A failed or 0-row update removes the new upload instead; callers do auth, id checks and cache tags.
+ */
+export async function replaceImage(o: {
+  table: 'credentials' | 'projects' | 'profile'
+  id: string | number
+  urlCol: string
+  altCol: string
+  fd: FormData
+  label: string
+  missing?: string
+}): Promise<ActionResult> {
+  const up = await uploadImage(o.fd)
+  if (!('url' in up)) return up
+  // untyped client: the column names are dynamic
+  const supabase = (await createServerClient()) as unknown as SupabaseClient
+  const { data: old } = await supabase.from(o.table).select(o.urlCol).eq('id', o.id).maybeSingle()
+  const { data, error } = await supabase.from(o.table).update({ [o.urlCol]: up.url, [o.altCol]: up.alt }).eq('id', o.id).select('id')
+  if (error || !data?.length) {
+    await removeUploads('media', [up.url])
+    return fail(error ? `Gagal menyimpan ${o.label}: ${error.message}` : (o.missing ?? 'Data tidak ditemukan'))
+  }
+  await removeUploads('media', [(old as Record<string, string | null> | null)?.[o.urlCol]])
+  return { ok: true }
 }

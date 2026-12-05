@@ -1,4 +1,8 @@
+import { ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 import { ProjectForm } from '@/components/admin/ProjectForm'
+import { PageHeader } from '@/components/admin/ui'
+import { Button } from '@/components/ui/button'
 import { getAdminSkills } from '@/lib/admin-projects'
 import { createProject } from '../actions'
 
@@ -7,9 +11,15 @@ export const instant = false
 
 export default async function NewProjectPage() {
   return (
-    <div className="grid gap-6">
-      <h1 className="font-display text-h2 italic">Project baru</h1>
+    <>
+      <PageHeader label="Project · Baru" title="Project baru" description="Simpan sebagai draft dulu; cover, galeri, dan studi kasus bisa ditambahkan setelah tersimpan.">
+        <Button asChild variant="ghost">
+          <Link href="/admin/projects">
+            <ArrowLeft aria-hidden /> Semua project
+          </Link>
+        </Button>
+      </PageHeader>
       <ProjectForm action={createProject} skills={await getAdminSkills()} />
-    </div>
+    </>
   )
 }

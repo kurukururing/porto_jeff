@@ -13,7 +13,16 @@
     "menu": "Menu"
   },
   "footer": {
-    "rights": "Seluruh hak cipta dilindungi."
+    "rights": "Seluruh hak cipta dilindungi.",
+    "label": "Sampai jumpa",
+    "headline": "Mari buat sesuatu bersama.",
+    "cta": "Hubungi saya",
+    "copyEmail": "Salin email",
+    "copied": "Email disalin",
+    "navLabel": "Navigasi",
+    "socials": "Sosial",
+    "top": "Kembali ke atas",
+    "built": "Dibuat dengan Next.js & Supabase"
   },
   "sections": {
     "hero": {
@@ -26,7 +35,21 @@
       "label": "Tentang",
       "title": "Tentang saya",
       "photoPlaceholder": "[Foto 4:5]",
-      "reveal": { "caption": "Geser untuk membandingkan tampilan UI dengan kodenya.", "slider": "Posisi pengungkap UI dan kode", "showCode": "Lihat kode", "showUi": "Lihat UI" }
+      "highlights": {
+        "title": "Sorotan",
+        "spotlight": "Project unggulan",
+        "viewDetail": "Lihat detail",
+        "status": "Terbuka untuk magang & freelance",
+        "cta": "Hubungi saya",
+        "timeLabel": "Waktu setempat",
+        "place": "Surabaya, Indonesia",
+        "learning": "Sedang dipelajari",
+        "learningItems": [
+          "Three.js",
+          "Rust",
+          "Motion design"
+        ]
+      }
     },
     "skills": {
       "label": "Keahlian",

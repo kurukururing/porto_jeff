@@ -1,17 +1,15 @@
 'use server'
 
 import { updateTag } from 'next/cache'
+import { type ActionResult, fail } from '@/lib/action-result'
 import { requireAdmin } from '@/lib/auth'
 import { TAGS } from '@/lib/content/tags'
 import { profileFromForm, profileSchema } from '@/lib/schemas/profile'
 import { createServerClient } from '@/lib/supabase/server'
-import { removeUploads, uploadFile, uploadImage } from '@/lib/upload'
-import type { ProjectResult } from '../projects/actions'
-
-const fail = (formError: string): ProjectResult => ({ ok: false, fieldErrors: {}, formError })
+import { removeUploads, replaceImage, uploadFile } from '@/lib/upload'
 
 // The profile is a single row (id = 1, enforced by the schema); a fresh DB has none, so saveProfile upserts it.
-export async function saveProfile(_: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
+export async function saveProfile(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
   const parsed = profileSchema.safeParse(profileFromForm(fd))
   if (!parsed.success) {
@@ -31,23 +29,14 @@ export async function saveProfile(_: ProjectResult | null, fd: FormData): Promis
   return { ok: true }
 }
 
-export async function setProfilePhoto(_: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
+export async function setProfilePhoto(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
-  const up = await uploadImage(fd)
-  if (!('url' in up)) return up
-  const supabase = await createServerClient()
-  const { data: old } = await supabase.from('profile').select('photo_url').eq('id', 1).maybeSingle()
-  const { data, error } = await supabase.from('profile').update({ photo_url: up.url, photo_alt: up.alt }).eq('id', 1).select('id')
-  if (error || !data?.length) {
-    await removeUploads('media', [up.url])
-    return fail(`Gagal menyimpan foto: ${error?.message ?? 'simpan profil dulu'}`)
-  }
-  await removeUploads('media', [old?.photo_url])
-  updateTag(TAGS.profile)
-  return { ok: true }
+  const r = await replaceImage({ table: 'profile', id: 1, urlCol: 'photo_url', altCol: 'photo_alt', fd, label: 'foto', missing: 'Gagal menyimpan foto: simpan profil dulu' })
+  if (r.ok) updateTag(TAGS.profile)
+  return r
 }
 
-export async function setProfileCv(_: ProjectResult | null, fd: FormData): Promise<ProjectResult> {
+export async function setProfileCv(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   await requireAdmin()
   const file = fd.get('file')
   if (!(file instanceof File) || !file.size) return { ok: false, fieldErrors: { file: ['Pilih file PDF'] } }

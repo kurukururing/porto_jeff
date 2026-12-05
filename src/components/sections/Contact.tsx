@@ -3,7 +3,7 @@ import { Starfield } from '@/components/effects/Starfield'
 import { getProfile, type ProfileSocials } from '@/lib/content/profile'
 import { ContactForm } from './ContactForm'
 
-const link = 'underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+const link = 'inline-flex items-center pointer-coarse:min-h-11 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export async function Contact() {
   const [t, profile] = await Promise.all([getTranslations('sections.contact'), getProfile()])

@@ -33,6 +33,10 @@ test.describe('desktop viewport', () => {
     await expect(canvas).toBeVisible({ timeout: 40_000 })
     await expect(canvas).toHaveCSS('touch-action', 'pan-y')
     await expect(canvas).toHaveAttribute('aria-hidden', 'true')
+    // The strap must enter from the top edge of the page and the stage must be tall.
+    const box = (await canvas.boundingBox())!
+    expect(box.y).toBeLessThanOrEqual(0)
+    expect(box.height).toBeGreaterThanOrEqual(800)
     expect(errors).toEqual([])
   })
 })

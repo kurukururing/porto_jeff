@@ -10,7 +10,7 @@ export function ThemeToggle({ label = 'Ganti tema' }: { label?: string }) {
       type="button"
       aria-label={label}
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-      className="inline-flex size-10 items-center justify-center rounded-pill text-foreground transition-colors duration-150 ease-brand hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+      className="inline-flex size-10 pointer-coarse:size-11 items-center justify-center rounded-pill text-foreground transition-colors duration-150 ease-brand hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
     >
       {/* both icons rendered; CSS picks one so SSR markup never mismatches */}
       <Sun className="hidden size-4 dark:block" aria-hidden />

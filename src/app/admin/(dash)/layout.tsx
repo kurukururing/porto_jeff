@@ -1,51 +1,36 @@
-import Link from 'next/link'
 import { Suspense } from 'react'
-import { signOut } from '../actions'
 import { io } from 'next/cache'
+import { AdminShell } from '@/components/admin/AdminShell'
 import { requireAdmin } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase/server'
+import Loading from './loading'
 
-const links = [
-  ['/admin', 'Ringkasan'],
-  ['/admin/profile', 'Profil'],
-  ['/admin/projects', 'Project'],
-  ['/admin/skills', 'Skills'],
-  ['/admin/experiences', 'Pengalaman'],
-  ['/admin/credentials', 'Sertifikat'],
-  ['/admin/messages', 'Pesan'],
-]
+async function unreadCount() {
+  await io() // supabase-js reads Date.now()
+  // RLS limits messages to admins, so starting this before the auth check leaks nothing
+  const { count } = await (await createServerClient()).from('messages').select('*', { count: 'exact', head: true }).eq('is_read', false)
+  return count ?? 0
+}
 
 async function Shell({ children }: { children: React.ReactNode }) {
-  await requireAdmin()
-  await io() // supabase-js reads Date.now()
-  const { count } = await (await createServerClient()).from('messages').select('*', { count: 'exact', head: true }).eq('is_read', false)
+  const [claims, unread] = await Promise.all([requireAdmin(), unreadCount()])
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <nav aria-label="Admin" className="flex flex-wrap items-center gap-2 border-b border-border bg-card p-4 md:w-56 md:flex-col md:items-stretch md:border-r md:border-b-0">
-        {links.map(([href, label]) => (
-          <Link key={href} href={href} className="rounded-input px-3 py-2 text-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
-            {label}
-            {href === '/admin/messages' && !!count && (
-              <span className="ml-2 rounded-pill bg-primary px-2 py-0.5 text-xs text-primary-foreground" aria-label={`${count} belum dibaca`}>
-                {count}
-              </span>
-            )}
-          </Link>
-        ))}
-        <form action={signOut}>
-          <button type="submit" className="rounded-input px-3 py-2 text-sm text-muted-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
-            Keluar
-          </button>
-        </form>
-      </nav>
-      <main className="flex-1 p-6">{children}</main>
-    </div>
+    <AdminShell unread={unread} email={claims.email ?? ''}>
+      {children}
+    </AdminShell>
   )
 }
 
 export default function DashLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense>
+    // first load: chrome + skeleton paint at once instead of a blank page until auth resolves
+    <Suspense
+      fallback={
+        <AdminShell unread={0} email="">
+          <Loading />
+        </AdminShell>
+      }
+    >
       <Shell>{children}</Shell>
     </Suspense>
   )

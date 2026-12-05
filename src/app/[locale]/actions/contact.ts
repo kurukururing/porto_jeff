@@ -39,11 +39,13 @@ export async function submitContact(_: ContactState, formData: FormData): Promis
     return { status: 'error', message: 'server', values }
   }
   const ipHash = hashIp(getClientIp(await headers()), salt)
-  const db = createAdminClient()
   const { name, email, message } = parsed.data
 
   let id: string
+  // Declared outside try so the email step can mark the row; created inside so a missing key is a form error, not a 500.
+  let db: ReturnType<typeof createAdminClient>
   try {
+    db = createAdminClient()
     if (await isRateLimited(db, ipHash)) return { status: 'error', message: 'rate_limited', values }
     const { data, error } = await db
       .from('messages')

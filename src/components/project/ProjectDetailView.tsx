@@ -8,7 +8,7 @@ import { pick, type Locale } from '@/lib/i18n-field'
 import { getNextProject } from '@/lib/next-project'
 
 const linkClass =
-  'inline-flex h-10 items-center rounded-pill border border-border px-4 text-sm transition-colors duration-150 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'inline-flex h-10 pointer-coarse:h-11 items-center rounded-pill border border-border px-4 text-sm transition-colors duration-150 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 export async function ProjectDetailView({
   project,
@@ -40,17 +40,17 @@ export async function ProjectDetailView({
   ].filter(([, v]) => v)
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-6 py-16">
+    <div className="mx-auto w-full max-w-[1120px] px-6 pt-28 pb-16">
       <nav aria-label={t('breadcrumb')}>
         <ol className="flex flex-wrap items-center gap-2 font-mono text-label uppercase text-muted-foreground">
           <li>
-            <Link href="/" className="hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            <Link href="/" className="inline-flex items-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11">
               {t('home')}
             </Link>
           </li>
           <li aria-hidden>›</li>
           <li>
-            <Link href="/#projects" className="hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            <Link href="/#projects" className="inline-flex items-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11">
               {t('projects')}
             </Link>
           </li>
@@ -60,7 +60,7 @@ export async function ProjectDetailView({
           </li>
         </ol>
       </nav>
-      <Link href="/#projects" className="mt-6 inline-block text-brand-text focus-visible:outline-2 focus-visible:outline-ring">
+      <Link href="/#projects" className="mt-6 inline-flex items-center text-brand-text pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-ring">
         ← {t('back')}
       </Link>
       <h1 className="mt-6 font-display text-hero italic">{title}</h1>

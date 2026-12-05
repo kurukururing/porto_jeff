@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { Reveal } from '@/components/effects/Reveal'
 import { Placeholder } from '@/components/common/Placeholder'
 import { Link } from '@/i18n/navigation'
+import { CHIP } from '@/lib/site'
 
 export type CardItem = {
   slug: string
@@ -22,6 +23,7 @@ export function ProjectCard({ item, coverPlaceholder, index = 0 }: { item: CardI
     <li className={item.featured ? 'md:col-span-2' : undefined}>
       <Reveal index={index} className="h-full">
         <Link
+          data-tilt
           href={`/projects/${item.slug}`}
           className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-card transition-colors duration-200 ease-brand hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
@@ -45,7 +47,7 @@ export function ProjectCard({ item, coverPlaceholder, index = 0 }: { item: CardI
             <p className="line-clamp-2 text-muted-foreground">{item.summary}</p>
             <ul className="mt-auto flex flex-wrap gap-2 pt-2">
               {item.skills.map((s) => (
-                <li key={s.name} className="rounded-pill border border-border px-3 py-1 font-mono text-label">
+                <li key={s.name} className={CHIP}>
                   {s.name}
                 </li>
               ))}

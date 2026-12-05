@@ -6,7 +6,7 @@ import { AsciiField } from '@/components/effects/AsciiField'
 import { RoleRotator } from '@/components/effects/RoleRotator'
 import { HeroVisual } from './HeroVisual'
 
-const button = 'inline-flex h-11 items-center rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+const button = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export async function Hero({ locale }: { locale: Locale }) {
   const [t, profile] = await Promise.all([getTranslations('sections.hero'), getProfile()])
@@ -26,7 +26,7 @@ export async function Hero({ locale }: { locale: Locale }) {
         <p className="mt-2 text-sm text-muted-foreground">{profile.campus}</p>
         <p className="mt-4 max-w-prose text-muted-foreground">{pick(profile, 'bio', locale)}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/#projects" className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
+          <Link href="/#projects" data-magnetic className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
             {t('ctaProjects')}
           </Link>
           {profile.cv_url && (

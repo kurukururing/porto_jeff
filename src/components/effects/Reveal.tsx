@@ -5,7 +5,7 @@ import { useReducedMotion } from '@/lib/use-reduced-motion'
 
 // Server HTML is always visible. After hydration, only elements still below the fold are hidden, then
 // revealed on entry (styles: [data-reveal] in globals.css). `index` staggers siblings by 60 ms (max 5 steps).
-export function Reveal({ children, index = 0, className }: { children: ReactNode; index?: number; className?: string }) {
+export function Reveal({ children, index = 0, className, words }: { children: ReactNode; index?: number; className?: string; words?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   useEffect(() => {
@@ -24,7 +24,7 @@ export function Reveal({ children, index = 0, className }: { children: ReactNode
     }
   }, [reduced])
   return (
-    <div ref={ref} className={className} style={{ transitionDelay: `${Math.min(index, 5) * 60}ms` }}>
+    <div ref={ref} data-words={words ? '' : undefined} className={className} style={{ transitionDelay: `${Math.min(index, 5) * 60}ms` }}>
       {children}
     </div>
   )

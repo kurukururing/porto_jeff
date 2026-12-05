@@ -72,6 +72,7 @@ export function ContactForm() {
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
         <button
           type="submit"
+          data-magnetic
           disabled={pending}
           className="inline-flex h-11 w-fit items-center rounded-pill bg-primary px-6 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >

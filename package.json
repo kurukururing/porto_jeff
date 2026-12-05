@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "mock:seed": "node --env-file=.env.local scripts/mock-seed.mjs",
+    "dev:mock": "npm run mock:seed && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

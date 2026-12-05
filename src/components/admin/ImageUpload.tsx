@@ -1,14 +1,16 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { ImageIcon, Loader2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import type { ProjectResult } from '@/app/admin/(dash)/projects/actions'
+import type { ActionResult } from '@/lib/action-result'
+import { FieldError } from '@/components/admin/EntityForm'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { uploadMessage, validateUpload } from '@/lib/upload-rules'
 
-type Props = { label: string; action: (prev: ProjectResult | null, fd: FormData) => Promise<ProjectResult>; currentUrl?: string | null; currentAlt?: string | null }
+type Props = { label: string; action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>; currentUrl?: string | null; currentAlt?: string | null }
 
 export function ImageUpload({ label, action, currentUrl, currentAlt }: Props) {
   const router = useRouter()
@@ -51,35 +53,38 @@ export function ImageUpload({ label, action, currentUrl, currentAlt }: Props) {
     })
   }
 
-  const err = (k: string) =>
-    errors[k] && (
-      <p id={`${id}-${k}-err`} role="alert" className="text-sm text-destructive">
-        {errors[k]}
-      </p>
-    )
+  const err = (k: string) => errors[k] && <FieldError id={`${id}-${k}-err`}>{errors[k]}</FieldError>
+  const shown = preview ?? currentUrl
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid max-w-xl gap-3">
-      {currentUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of a remote storage URL
-        <img src={currentUrl} alt={currentAlt ?? ''} className="h-32 w-auto max-w-full rounded-input border border-border object-cover" />
-      )}
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid max-w-xl gap-4">
+      <div className="grid aspect-[16/10] max-h-52 w-full place-items-center overflow-hidden rounded-input border border-dashed border-border bg-muted/50">
+        {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+          <img src={preview} alt="Pratinjau" className="size-full object-cover" />
+        ) : shown ? (
+          // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of a remote storage URL
+          <img src={shown} alt={currentAlt ?? ''} className="size-full object-cover" />
+        ) : (
+          <span className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+            <ImageIcon className="size-6" aria-hidden />
+            Belum ada gambar
+          </span>
+        )}
+      </div>
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-file`}>{label}</Label>
         <Input id={`${id}-file`} name="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={onFile} aria-invalid={!!errors.file} aria-describedby={errors.file ? `${id}-file-err` : undefined} />
         {err('file')}
       </div>
-      {preview && (
-        // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-        <img src={preview} alt="Pratinjau" className="h-32 w-auto max-w-full rounded-input border border-border object-cover" />
-      )}
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-alt`}>{`Teks alt ${label}`}</Label>
-        <Input id={`${id}-alt`} name="alt" maxLength={200} defaultValue="" aria-invalid={!!errors.alt} aria-describedby={errors.alt ? `${id}-alt-err` : undefined} />
+        <Input id={`${id}-alt`} name="alt" maxLength={200} defaultValue="" placeholder="Jelaskan isi gambar" aria-invalid={!!errors.alt} aria-describedby={errors.alt ? `${id}-alt-err` : undefined} />
         {err('alt')}
       </div>
       {err('form')}
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" variant="outline" disabled={pending} className="justify-self-start">
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload aria-hidden />}
         {pending ? 'Mengunggah…' : `Unggah ${label}`}
       </Button>
     </form>

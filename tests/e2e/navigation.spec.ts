@@ -42,4 +42,11 @@ test.describe('mobile menu', () => {
     await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(/#projects$/)
   })
+
+  test('widening past md closes the menu and leaves the page interactive', async ({ page }) => {
+    const dialog = await openByKeyboard(page)
+    await page.setViewportSize({ width: 1024, height: 700 })
+    await expect(dialog).toBeHidden()
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).pointerEvents)).not.toBe('none')
+  })
 })

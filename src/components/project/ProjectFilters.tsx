@@ -51,7 +51,7 @@ export function ProjectFilters({ items, coverPlaceholder }: { items: CardItem[];
                 clearTimeout(timer.current)
                 update({ type: f, q: text.trim().slice(0, 100) })
               }}
-              className="rounded-pill border border-border px-4 py-2 font-mono text-label transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-pill border border-border px-4 py-2 font-mono pointer-coarse:min-h-11 text-label transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t(`filters.${f}`)} ({counts[f]})
             </button>
@@ -88,7 +88,7 @@ export function ProjectFilters({ items, coverPlaceholder }: { items: CardItem[];
               setText('')
               update({ type: 'all', q: '' })
             }}
-            className="rounded-pill border border-border px-4 py-2 font-mono text-label focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="rounded-pill border border-border px-4 py-2 font-mono pointer-coarse:min-h-11 text-label focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t('reset')}
           </button>

@@ -13,7 +13,16 @@
     "menu": "Menu"
   },
   "footer": {
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "label": "See you",
+    "headline": "Let's build something together.",
+    "cta": "Contact me",
+    "copyEmail": "Copy email",
+    "copied": "Email copied",
+    "navLabel": "Navigate",
+    "socials": "Socials",
+    "top": "Back to top",
+    "built": "Built with Next.js & Supabase"
   },
   "sections": {
     "hero": {
@@ -26,7 +35,21 @@
       "label": "About",
       "title": "About me",
       "photoPlaceholder": "[Photo 4:5]",
-      "reveal": { "caption": "Move to compare the UI with its code.", "slider": "UI and code reveal position", "showCode": "View code", "showUi": "View UI" }
+      "highlights": {
+        "title": "Highlights",
+        "spotlight": "Featured project",
+        "viewDetail": "View details",
+        "status": "Open to internships & freelance",
+        "cta": "Get in touch",
+        "timeLabel": "Local time",
+        "place": "Surabaya, Indonesia",
+        "learning": "Currently learning",
+        "learningItems": [
+          "Three.js",
+          "Rust",
+          "Motion design"
+        ]
+      }
     },
     "skills": {
       "label": "Skills",
