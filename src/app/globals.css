@@ -263,6 +263,47 @@
     transform: scale(0.97);
   }
 }
+/* Theme toggle (ThemeToggle.tsx): the new theme grows as a circle from the click point over the frozen old one. */
+:root[data-vt='theme']::view-transition-old(root),
+:root[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-vt='theme']::view-transition-new(root) {
+  animation: theme-reveal 650ms var(--ease-brand);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+}
+
+/* Language switch changes the root layout (full page load): crossfade between the two documents. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: 300ms var(--ease-brand) both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 450ms var(--ease-brand) 80ms both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
