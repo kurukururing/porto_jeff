@@ -50,7 +50,7 @@ test.describe('motion allowed', () => {
 })
 
 // Text over the canvases: axe cannot see through <canvas>, so the worst case is computed:
-// a glyph at max alpha (0.75 ascii) under the scrim blended onto the page background.
+// a glyph at max alpha (1.0 ascii, pointer lens) under the scrim blended onto the page background.
 for (const theme of ['dark', 'light'] as const) {
   test(`hero text contrast >= 4.5 over ascii field (${theme})`, async ({ page }) => {
     await ready(page)
@@ -71,7 +71,7 @@ for (const theme of ['dark', 'light'] as const) {
       const bg = rgb(root.getPropertyValue('--background'))
       const fg = rgb(root.getPropertyValue('--foreground'))
       const scrim = Number(getComputedStyle(document.querySelector('[data-testid=ascii-scrim]')!).backgroundColor.match(/[\d.]+/g)![3])
-      const cover = 0.75 * (1 - scrim)
+      const cover = 1 - scrim
       const px = bg.map((b, i) => b * (1 - cover) + fg[i] * cover)
       const cr = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
       return ['--foreground', '--muted-foreground', '--brand-text'].map((v) => cr(lum(rgb(root.getPropertyValue(v))), lum(px)))
