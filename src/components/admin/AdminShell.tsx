@@ -71,7 +71,7 @@ function Nav({ unread, onNavigate }: { unread: number; onNavigate?: () => void }
 
 function Footer({ email }: { email: string }) {
   return (
-    <div className="grid gap-3 border-t border-border pt-4">
+    <div className="grid grid-cols-1 gap-3 border-t border-border pt-4">
       <a href="/id" target="_blank" rel="noreferrer" className={`flex h-11 items-center gap-3 rounded-input px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${focus}`}>
         <ExternalLink className="size-4" aria-hidden />
         Lihat situs
