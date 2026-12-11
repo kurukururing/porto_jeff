@@ -8,7 +8,6 @@ import { Link } from '@/i18n/navigation'
 import { NAV_ITEMS } from '@/lib/site'
 import { useCloseAtMd } from '@/lib/use-close-at-md'
 import { LocaleToggle } from './LocaleToggle'
-import { ThemeToggle } from './ThemeToggle'
 
 export function Navbar() {
   const t = useTranslations()
@@ -35,7 +34,6 @@ export function Navbar() {
         </ul>
         <div className="flex items-center gap-1">
           <LocaleToggle label={t('common.language')} />
-          <ThemeToggle label={t('common.theme')} />
           <Link
             data-magnetic
             href="/#contact"

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { locale as rootLocale } from 'next/root-params'
 import { getTranslations } from 'next-intl/server'
 import { About } from '@/components/sections/About'
-import { CaseStudies } from '@/components/sections/CaseStudies'
 import { Contact } from '@/components/sections/Contact'
 import { Credentials } from '@/components/sections/Credentials'
 import { Experience } from '@/components/sections/Experience'
@@ -35,7 +34,6 @@ export default async function Home() {
       <About locale={locale as Locale} />
       <Skills />
       <Projects locale={locale as Locale} />
-      <CaseStudies locale={locale as Locale} />
       <Experience locale={locale as Locale} />
       <Credentials />
       <Contact />

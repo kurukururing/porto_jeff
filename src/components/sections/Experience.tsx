@@ -13,7 +13,7 @@ export async function Experience({ locale }: { locale: Locale }) {
         {items.map((e, n) => {
           const bullets = e.bullets_en.length > 0 && locale === 'en' ? e.bullets_en : e.bullets_id
           return (
-            <li key={e.id} className="stack-card relative" style={{ '--i': n } as React.CSSProperties}>
+            <li key={e.id} className="relative">
               <Reveal index={n} className="rounded-card border border-border bg-card p-6">
                 <span aria-hidden className="absolute top-8 -left-[31px] size-2.5 rounded-full bg-primary" />
                 <div className="flex flex-wrap items-center gap-3">

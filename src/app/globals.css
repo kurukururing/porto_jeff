@@ -141,33 +141,6 @@
   padding: 0.05em 0.12em 0.15em;
   margin: -0.05em -0.12em -0.15em;
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee 40s linear infinite;
-}
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  /* static, wrapped pills: nothing scrolls, so nothing is unreachable by keyboard */
-  .marquee-track {
-    animation-play-state: paused;
-    width: auto;
-    flex-wrap: wrap;
-  }
-  .marquee-track > ul {
-    flex-wrap: wrap;
-  }
-  .marquee-track > ul:last-child {
-    display: none;
-  }
-}
-
 /* Scroll reveal: Reveal.tsx sets data-reveal only after hydration, so SSR/no-JS content stays visible. */
 [data-reveal='hidden'] {
   opacity: 0;
@@ -229,40 +202,6 @@
   }
 }
 
-/* Scroll-driven effects: Chromium-class browsers only, never under reduced motion; elsewhere the plain layout stays. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .parallax {
-      animation: parallax linear both;
-      animation-timeline: view();
-    }
-  }
-  /* pinned cards only where a card fits under the offset; otherwise its lower part would hide under the next one */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 700px) {
-    .stack-card {
-      position: sticky;
-      top: calc(6rem + var(--i, 0) * 12px);
-    }
-    .stack-card > * {
-      animation: stack-settle linear both;
-      animation-timeline: view();
-      animation-range: exit -20% exit 40%;
-    }
-  }
-}
-@keyframes parallax {
-  from {
-    transform: translateY(16px);
-  }
-  to {
-    transform: translateY(-16px);
-  }
-}
-@keyframes stack-settle {
-  to {
-    transform: scale(0.97);
-  }
-}
 /* Theme toggle (ThemeToggle.tsx): the new theme grows as a circle from the click point over the frozen old one. */
 :root[data-vt='theme']::view-transition-old(root),
 :root[data-vt='theme']::view-transition-new(root) {
@@ -314,16 +253,11 @@
 
 @media print {
   [data-reveal],
-  [data-words] .word,
-  .parallax,
-  .stack-card > * {
+  [data-words] .word {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     animation: none !important;
-  }
-  .stack-card {
-    position: static !important;
   }
 }
 

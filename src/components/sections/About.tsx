@@ -4,7 +4,6 @@ import { Placeholder } from '@/components/common/Placeholder'
 import { Section } from '@/components/common/Section'
 import { StatCard } from '@/components/common/StatCard'
 import { Reveal } from '@/components/effects/Reveal'
-import { Highlights } from './Highlights'
 import { getProfile, type ProfileStat } from '@/lib/content/profile'
 import { pick, type Locale } from '@/lib/i18n-field'
 
@@ -45,7 +44,6 @@ export async function About({ locale }: { locale: Locale }) {
           </div>
         </div>
       )}
-      <Highlights locale={locale} />
     </Section>
   )
 }

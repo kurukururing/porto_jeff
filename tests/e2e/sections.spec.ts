@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -7,8 +8,13 @@ test.beforeEach(async ({ page }) => {
 test('skill groups render in category order', async ({ page }) => {
   const labels = await page.locator('#skills [data-testid="skill-group"] h3').allTextContents()
   expect(labels).toEqual(['Frontend', 'Backend', 'Database', 'UI/UX', 'Tools'])
-  await expect(page.locator('#skills').getByRole('button', { name: /01.*Full Stack/ })).toBeVisible()
-  await expect(page.locator('#skills').getByRole('button', { name: /02.*UI\/UX/ })).toBeVisible()
+  await expect(page.locator('#skills').getByText('Membangun aplikasi web dari antarmuka hingga API dan database.')).toBeVisible()
+  await expect(page.locator('#skills').getByText('Riset, wireframe, hingga prototipe yang teruji pada pengguna.')).toBeVisible()
+})
+
+test('axe: no color-contrast or aria violations on hero and skills', async ({ page }) => {
+  const { violations } = await new AxeBuilder({ page }).include('#hero').include('#skills').withRules(['color-contrast', 'aria-hidden-focus', 'scrollable-region-focusable']).analyze()
+  expect(violations).toEqual([])
 })
 
 test('experience lists latest start_date first and shows Sekarang for open end', async ({ page }) => {

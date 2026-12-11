@@ -41,29 +41,24 @@ test.describe('motion allowed', () => {
   })
 })
 
-const styles = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => {
-    const cs = (s: string) => getComputedStyle(document.querySelector(s)!)
-    return {
-      parallax: cs('#case-studies .parallax').getPropertyValue('animation-timeline'),
-      stack: cs('#experience .stack-card').position,
-    }
-  })
-
-test.describe('parallax and stacked timeline', () => {
-  test('reduced motion: no scroll-driven styles', async ({ page }) => {
+test.describe('print and heading words', () => {
+  test('reduced motion: heading words are visible', async ({ page }) => {
     await page.goto('/id')
-    const s = await styles(page)
-    expect(s.parallax).toBe('auto')
-    expect(s.stack).toBe('relative')
+    await expect(page.locator('#projects h2 .word').first()).toHaveCSS('opacity', '1')
+    await expect(page.locator('#projects h2 .word').first()).toHaveCSS('transform', 'none')
   })
 
   test.describe('motion allowed', () => {
     test.use({ reducedMotion: 'no-preference' })
-    test('small viewport: timeline cards stay in normal flow', async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== 'mobile', 'needs the small viewport')
+
+    test('section heading words reveal on scroll', async ({ page }) => {
+      await page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1'))
       await page.goto('/id', { waitUntil: 'networkidle' })
-      expect((await styles(page)).stack).not.toBe('sticky')
+      const h = page.locator('#experience h2')
+      await expect(h.locator('xpath=..')).toHaveAttribute('data-reveal', 'hidden')
+      await h.scrollIntoViewIfNeeded()
+      await expect(h.locator('xpath=..')).toHaveAttribute('data-reveal', 'shown')
+      await expect(h.locator('.word').first()).toHaveCSS('opacity', '1')
     })
 
     test('print shows unrevealed content', async ({ page }) => {
@@ -73,14 +68,6 @@ test.describe('parallax and stacked timeline', () => {
       await expect(rev).toHaveAttribute('data-reveal', 'hidden')
       await page.emulateMedia({ media: 'print' })
       await expect(rev).toHaveCSS('opacity', '1')
-    })
-
-    test('chromium: view() timeline and sticky cards apply', async ({ page, browserName }, testInfo) => {
-      test.skip(browserName !== 'chromium' || testInfo.project.name !== 'desktop', 'animation-timeline support, sticky needs the large viewport')
-      await page.goto('/id', { waitUntil: 'networkidle' })
-      const s = await styles(page)
-      expect(s.parallax).toContain('view')
-      expect(s.stack).toBe('sticky')
     })
   })
 })

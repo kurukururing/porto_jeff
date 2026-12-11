@@ -1,7 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { Marquee } from '@/components/effects/Marquee'
 import { Section } from '@/components/common/Section'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { getSkills, SKILL_CATEGORIES } from '@/lib/content/skills'
 
 const AREAS = ['fullstack', 'uiux'] as const
@@ -10,19 +8,14 @@ export async function Skills() {
   const [t, skills] = await Promise.all([getTranslations('sections.skills'), getSkills()])
   return (
     <Section id="skills" label={t('label')} title={t('title')} isEmpty={skills.length === 0}>
-      <Accordion type="single" collapsible>
-        {AREAS.map((a, i) => (
-          <AccordionItem key={a} value={a}>
-            <AccordionTrigger className="gap-4 py-5 text-lg">
-              <span>
-                <span className="mr-4 font-mono text-label text-brand-text">{String(i + 1).padStart(2, '0')}</span>
-                {t(`${a}.name`)}
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="max-w-prose text-muted-foreground">{t(`${a}.desc`)}</AccordionContent>
-          </AccordionItem>
+      <div className="grid gap-8 sm:grid-cols-2">
+        {AREAS.map((a) => (
+          <div key={a}>
+            <h3 className="text-lg">{t(`${a}.name`)}</h3>
+            <p className="mt-2 max-w-prose text-muted-foreground">{t(`${a}.desc`)}</p>
+          </div>
         ))}
-      </Accordion>
+      </div>
       <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {SKILL_CATEGORIES.map((c) => {
           const items = skills.filter((s) => s.category === c)
@@ -42,7 +35,6 @@ export async function Skills() {
           )
         })}
       </div>
-      <Marquee items={skills.map((s) => s.name)} />
     </Section>
   )
 }

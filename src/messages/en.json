@@ -1,6 +1,5 @@
 {
   "common": {
-    "theme": "Toggle theme",
     "language": "Switch language"
   },
   "nav": {
@@ -28,8 +27,7 @@
     "hero": {
       "label": "Hello",
       "ctaProjects": "View Projects",
-      "ctaCv": "Download CV",
-      "cardLabel": "ID card"
+      "ctaCv": "Download CV"
     },
     "about": {
       "label": "About",
@@ -79,16 +77,9 @@
         "fullstack": "Full Stack",
         "uiux": "UI/UX"
       },
-      "searchLabel": "Search projects",
-      "searchPlaceholder": "Search title or tech",
       "empty": "No matching projects.",
       "reset": "Reset filter",
       "coverPlaceholder": "[Cover 16:10]"
-    },
-    "caseStudies": {
-      "label": "Case studies",
-      "title": "The process behind the design",
-      "read": "Read case study"
     },
     "experience": {
       "label": "Experience",

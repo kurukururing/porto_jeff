@@ -3,13 +3,10 @@ import { notFound } from 'next/navigation'
 import { locale as rootLocale } from 'next/root-params'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-import { DotField } from '@/components/effects/DotField'
-import { PointerEffects } from '@/components/effects/PointerEffects'
 import { Preloader } from '@/components/effects/Preloader'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
-import { Providers } from '@/components/providers'
 import { routing } from '@/i18n/routing'
 import { getProfile } from '@/lib/content/profile'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
@@ -36,18 +33,14 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
   const [t, profile] = await Promise.all([getTranslations('whatsapp'), getProfile()])
   const waUrl = buildWhatsAppUrl(profile?.whatsapp, t('greeting'))
   return (
-    <html lang={locale} suppressHydrationWarning className={`${fontVars} h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning className={`dark ${fontVars} h-full antialiased`} style={{ colorScheme: 'dark' }}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
-          <Providers>
-            <Preloader />
-            <PointerEffects />
-            <DotField />
-            <Navbar />
-            {children}
-            <Footer locale={locale} />
-            {waUrl && <WhatsAppButton href={waUrl} label={t('label')} />}
-          </Providers>
+          <Preloader />
+          <Navbar />
+          {children}
+          <Footer locale={locale} />
+          {waUrl && <WhatsAppButton href={waUrl} label={t('label')} />}
         </NextIntlClientProvider>
       </body>
     </html>
