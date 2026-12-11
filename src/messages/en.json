@@ -11,6 +11,17 @@
     "cta": "Contact me",
     "menu": "Menu"
   },
+  "scene": {
+    "labels": {
+      "hero": "Home",
+      "about": "About",
+      "skills": "Skills",
+      "projects": "Work",
+      "experience": "Experience",
+      "credentials": "Credentials",
+      "contact": "Contact"
+    }
+  },
   "footer": {
     "rights": "All rights reserved.",
     "label": "See you",

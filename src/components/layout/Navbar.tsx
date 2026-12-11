@@ -5,24 +5,37 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Link } from '@/i18n/navigation'
+import { useIndicator } from '@/lib/scene/store'
 import { NAV_ITEMS } from '@/lib/site'
 import { useCloseAtMd } from '@/lib/use-close-at-md'
 import { LocaleToggle } from './LocaleToggle'
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 export function Navbar() {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
+  const scene = useIndicator()
   useCloseAtMd(useCallback(() => setOpen(false), []))
   const link = 'relative rounded-pill px-3 py-2 after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-brand hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none text-sm text-muted-foreground transition-colors duration-150 ease-brand hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 rounded-pill border border-border bg-background/70 py-2 pl-5 pr-2 backdrop-blur-[16px]"
+        className="glass mx-auto flex max-w-[1120px] items-center justify-between gap-2 rounded-pill py-2 pl-5 pr-2"
       >
-        <Link href="/" className="inline-flex items-center font-display text-xl italic pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-ring">
-          GFJ
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="inline-flex items-center font-display text-xl italic pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-ring">
+            GFJ
+          </Link>
+          {scene && (
+            <p data-testid="scene-indicator" aria-hidden className="font-mono text-label whitespace-nowrap text-muted-foreground tabular-nums">
+              {pad(scene.index)} / {pad(scene.total)}
+              {/* md–lg: the desktop menu needs the room (long ID labels overflow the bar at 768px) */}
+              <span className="hidden sm:inline md:max-lg:hidden"> · {scene.label}</span>
+            </p>
+          )}
+        </div>
         <ul className="hidden items-center md:flex">
           {NAV_ITEMS.map((k) => (
             <li key={k}>

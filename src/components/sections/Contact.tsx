@@ -5,10 +5,10 @@ import { ContactForm } from './ContactForm'
 const link = 'inline-flex items-center pointer-coarse:min-h-11 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export async function Contact() {
-  const [t, profile] = await Promise.all([getTranslations('sections.contact'), getProfile()])
+  const [t, ts, profile] = await Promise.all([getTranslations('sections.contact'), getTranslations('scene.labels'), getProfile()])
   const socials = Object.entries((profile?.socials ?? {}) as ProfileSocials).filter(([, url]) => url)
   return (
-    <section id="contact" className="relative isolate scroll-mt-24">
+    <section id="contact" data-scene="contact" data-label={ts('contact')} className="relative isolate scroll-mt-24">
       <div className="mx-auto grid max-w-[1120px] gap-12 px-6 py-section lg:grid-cols-2">
         <div>
           <p className="font-mono text-label uppercase text-brand-text">{t('label')}</p>

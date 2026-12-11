@@ -4,9 +4,9 @@ import { getCredentials } from '@/lib/content/credentials'
 import { CredentialGrid } from './CredentialGrid'
 
 export async function Credentials() {
-  const [t, format, items] = await Promise.all([getTranslations('sections.credentials'), getFormatter(), getCredentials()])
+  const [t, ts, format, items] = await Promise.all([getTranslations('sections.credentials'), getTranslations('scene.labels'), getFormatter(), getCredentials()])
   return (
-    <Section id="credentials" label={t('label')} title={t('title')} isEmpty={items.length === 0}>
+    <Section id="credentials" label={t('label')} sceneLabel={ts('credentials')} title={t('title')} isEmpty={items.length === 0}>
       <CredentialGrid
         verifyLabel={t('verify')}
         placeholderLabel={t('imagePlaceholder')}

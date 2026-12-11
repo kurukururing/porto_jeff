@@ -8,13 +8,14 @@ import { getProfile, type ProfileStat } from '@/lib/content/profile'
 import { pick, type Locale } from '@/lib/i18n-field'
 
 export async function About({ locale }: { locale: Locale }) {
-  const [t, profile] = await Promise.all([getTranslations('sections.about'), getProfile()])
+  const [t, ts, profile] = await Promise.all([getTranslations('sections.about'), getTranslations('scene.labels'), getProfile()])
   const bio = profile ? pick(profile, 'bio', locale).trim() : ''
   const stats = (profile?.stats ?? []) as ProfileStat[]
   return (
     <Section
       id="about"
       label={t('label')}
+      sceneLabel={ts('about')}
       title={t('title')}
       isEmpty={!bio && !profile?.photo_url}
       placeholder={{ label: t('photoPlaceholder'), ratio: '4/5' }}

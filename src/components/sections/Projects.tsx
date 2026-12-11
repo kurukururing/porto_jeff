@@ -8,7 +8,7 @@ import { pick, type Locale } from '@/lib/i18n-field'
 import { PROJECT_CATEGORY } from '@/lib/site'
 
 export async function Projects({ locale }: { locale: Locale }) {
-  const [t, projects] = await Promise.all([getTranslations('sections.projects'), getProjects()])
+  const [t, ts, projects] = await Promise.all([getTranslations('sections.projects'), getTranslations('scene.labels'), getProjects()])
   const items = projects.map((p) => ({
     slug: p.slug,
     type: p.type,
@@ -24,7 +24,7 @@ export async function Projects({ locale }: { locale: Locale }) {
   }))
   const cover = t('coverPlaceholder')
   return (
-    <Section id="projects" label={t('label')} title={t('title')} isEmpty={items.length === 0}>
+    <Section id="projects" label={t('label')} sceneLabel={ts('projects')} title={t('title')} isEmpty={items.length === 0}>
       {/* fallback = unfiltered grid, so the prerendered HTML has the same height (no CLS) */}
       <Suspense
         fallback={

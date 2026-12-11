@@ -5,10 +5,10 @@ import { getExperiences } from '@/lib/content/experiences'
 import { pick, type Locale } from '@/lib/i18n-field'
 
 export async function Experience({ locale }: { locale: Locale }) {
-  const [t, format, items] = await Promise.all([getTranslations('sections.experience'), getFormatter(), getExperiences()])
+  const [t, ts, format, items] = await Promise.all([getTranslations('sections.experience'), getTranslations('scene.labels'), getFormatter(), getExperiences()])
   const fmt = (d: string) => format.dateTime(new Date(d), { month: 'short', year: 'numeric', timeZone: 'UTC' })
   return (
-    <Section id="experience" label={t('label')} title={t('title')} isEmpty={items.length === 0}>
+    <Section id="experience" label={t('label')} sceneLabel={ts('experience')} title={t('title')} isEmpty={items.length === 0}>
       <ol className="space-y-6 border-l border-border pl-6">
         {items.map((e, n) => {
           const bullets = e.bullets_en.length > 0 && locale === 'en' ? e.bullets_en : e.bullets_id

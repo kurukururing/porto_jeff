@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Set before paint by ImmersiveFlag (motion allowed + WebGL2), and once the particle scene has formed. */
+@custom-variant immersive (&:where([data-immersive] *));
+@custom-variant ready (&:where([data-scene-ready] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -315,6 +318,33 @@
   }
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Immersive scene ---------- */
+/* One particle canvas behind the page; the opener lifts it above everything. */
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+html[data-opening] .scene-canvas {
+  z-index: 101;
+}
+/* Page content stays above the canvas. */
+main,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+/* Glass panel for text over particles. Layered so utilities can override it (e.g. a pill radius). */
+@layer components {
+  .glass {
+    background: color-mix(in oklab, var(--background) 55%, transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    border-radius: var(--radius-card);
   }
 }
 

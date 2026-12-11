@@ -11,6 +11,17 @@
     "cta": "Hubungi",
     "menu": "Menu"
   },
+  "scene": {
+    "labels": {
+      "hero": "Beranda",
+      "about": "Tentang",
+      "skills": "Keahlian",
+      "projects": "Karya",
+      "experience": "Pengalaman",
+      "credentials": "Sertifikat",
+      "contact": "Kontak"
+    }
+  },
   "footer": {
     "rights": "Seluruh hak cipta dilindungi.",
     "label": "Sampai jumpa",

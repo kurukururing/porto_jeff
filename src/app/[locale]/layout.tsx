@@ -7,6 +7,8 @@ import { Preloader } from '@/components/effects/Preloader'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
+import { ImmersiveFlag } from '@/components/scene/ImmersiveFlag'
+import { SceneRoot } from '@/components/scene/SceneRoot'
 import { routing } from '@/i18n/routing'
 import { getProfile } from '@/lib/content/profile'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
@@ -34,9 +36,13 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
   const waUrl = buildWhatsAppUrl(profile?.whatsapp, t('greeting'))
   return (
     <html lang={locale} suppressHydrationWarning className={`dark ${fontVars} h-full antialiased`} style={{ colorScheme: 'dark' }}>
+      <head>
+        <ImmersiveFlag />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
           <Preloader />
+          <SceneRoot />
           <Navbar />
           {children}
           <Footer locale={locale} />

@@ -6,13 +6,13 @@ import { pick, type Locale } from '@/lib/i18n-field'
 const button = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-pill px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export async function Hero({ locale }: { locale: Locale }) {
-  const [t, profile] = await Promise.all([getTranslations('sections.hero'), getProfile()])
+  const [t, ts, profile] = await Promise.all([getTranslations('sections.hero'), getTranslations('scene.labels'), getProfile()])
   if (!profile) return null
   const roles = pick(profile, 'roles', locale).split('·').map((r) => r.trim()).filter(Boolean)
   const words = profile.name.split(' ')
   const last = words.pop()
   return (
-    <section id="hero" className="relative isolate mx-auto max-w-[1120px] px-6 pt-28 pb-section lg:pt-40">
+    <section id="hero" data-scene="hero" data-label={ts('hero')} className="relative isolate mx-auto max-w-[1120px] px-6 pt-28 pb-section lg:pt-40">
       <div>
         <p className="font-mono text-label uppercase text-brand-text">{t('label')}</p>
         <h1 className="mt-4 font-display text-hero italic">

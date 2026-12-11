@@ -6,17 +6,19 @@ import { Placeholder } from './Placeholder'
 type Props = {
   id: string
   label: string
+  /** Translated scene name shown by the navbar indicator. */
+  sceneLabel: string
   title: string
   isEmpty: boolean
   placeholder?: { label: string; ratio?: string }
   children?: ReactNode
 }
 
-export function Section({ id, label, title, isEmpty, placeholder, children }: Props) {
+export function Section({ id, label, sceneLabel, title, isEmpty, placeholder, children }: Props) {
   const mode = sectionMode(isEmpty)
   if (mode === 'hidden') return null
   return (
-    <section id={id} className="scroll-mt-24">
+    <section id={id} data-scene={id} data-label={sceneLabel} className="scroll-mt-24">
       <div className="mx-auto max-w-[1120px] px-6 py-section">
         <p className="font-mono text-label uppercase text-brand-text">{label}</p>
         <Reveal words className="mt-4">

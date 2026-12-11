@@ -5,9 +5,9 @@ import { getSkills, SKILL_CATEGORIES } from '@/lib/content/skills'
 const AREAS = ['fullstack', 'uiux'] as const
 
 export async function Skills() {
-  const [t, skills] = await Promise.all([getTranslations('sections.skills'), getSkills()])
+  const [t, ts, skills] = await Promise.all([getTranslations('sections.skills'), getTranslations('scene.labels'), getSkills()])
   return (
-    <Section id="skills" label={t('label')} title={t('title')} isEmpty={skills.length === 0}>
+    <Section id="skills" label={t('label')} sceneLabel={ts('skills')} title={t('title')} isEmpty={skills.length === 0}>
       <div className="grid gap-8 sm:grid-cols-2">
         {AREAS.map((a) => (
           <div key={a}>
