@@ -37,9 +37,21 @@ test.describe('smooth scroll', () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(50)
   })
 
+  test('a project opened mid-scroll starts at the top', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 768, 'wheel on desktop')
+    await page.goto('/id', { waitUntil: 'networkidle' })
+    await page.mouse.wheel(0, 2500)
+    // dispatched: an actionable click waits for the card to stop moving, i.e. for the easing to end
+    await page.locator('#projects').getByRole('link').first().dispatchEvent('click')
+    await expect(page).toHaveURL(/\/id\/projects\/[^/]+$/)
+    // read two frames later: a smooth scroll still running would by then have undone Next's scroll to top
+    await expect.poll(() => page.evaluate(() => new Promise<number>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY)))))).toBeLessThanOrEqual(50)
+  })
+
   test('a deep link lands on its section', async ({ page }) => {
     await page.goto('/id#experience', { waitUntil: 'networkidle' })
     await expect(page.locator('#experience')).toBeInViewport()
+    await expect(indicator(page)).toHaveText('05 / 07 · Pengalaman')
   })
 
   test('the page does not scroll behind an open dialog', async ({ page }) => {

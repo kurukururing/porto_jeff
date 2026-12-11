@@ -7,7 +7,8 @@ import { useEffect } from 'react'
 /** Lenis smooth scrolling, plus same-page hash links, Back/Forward and a pause while a dialog locks the page. */
 export function SmoothScroll() {
   useEffect(() => {
-    const lenis = new Lenis({ autoRaf: true })
+    // stopInertiaOnNavigate: a click to another page cancels the easing, which would otherwise override Next's scroll to top
+    const lenis = new Lenis({ autoRaf: true, stopInertiaOnNavigate: true })
     const onClick = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest('a[href]') : null
       if (lenis.isStopped || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(a instanceof HTMLAnchorElement) || a.target === '_blank') return

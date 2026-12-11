@@ -1,6 +1,6 @@
 import { hash } from './rng'
 
-export type Box = { x: number; y: number; w: number; h: number } // document px; x = centre − innerWidth/2, y = centre from the document top
+export type Box = { x: number; y: number; w: number; h: number } // document px; x = centre − clientWidth/2, y = centre from the document top
 export type AnchorSpec =
   | { kind: 'portrait'; el: HTMLElement; box: Box; src: string; text: string; font: string }
   | { kind: 'image'; el: HTMLElement; box: Box; src: string }
@@ -29,7 +29,8 @@ const centre = (el: Element) => {
 
 function anchorOf(a: HTMLElement, scene: HTMLElement): AnchorSpec | null {
   const c = centre(a)
-  const box = { x: Math.round(c.x - innerWidth / 2), y: Math.round(c.y + scrollY), w: c.w, h: c.h }
+  // clientWidth, not innerWidth: the fixed canvas excludes a classic scrollbar
+  const box = { x: Math.round(c.x - document.documentElement.clientWidth / 2), y: Math.round(c.y + scrollY), w: c.w, h: c.h }
   // box-local px: formations put the origin at the box centre
   const local = (el: Element) => {
     const o = centre(el)

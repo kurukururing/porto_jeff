@@ -333,7 +333,7 @@ html[data-opening] .scene-canvas {
   z-index: 101;
 }
 /* Page content stays above the canvas. */
-main,
+body:not(.admin) main,
 body > footer {
   position: relative;
   z-index: 1;
@@ -341,7 +341,8 @@ body > footer {
 /* Glass panel for text over particles. Layered so utilities can override it (e.g. a pill radius). */
 @layer components {
   .glass {
-    background: color-mix(in oklab, var(--background) 55%, transparent);
+    background: color-mix(in oklab, var(--background) 85%, transparent);
+    -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
     border-radius: var(--radius-card);
