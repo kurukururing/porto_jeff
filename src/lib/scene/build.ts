@@ -25,7 +25,7 @@ const shift = (p: Points, dx: number, dy: number, dz = 0, flipY = false): Points
 }
 
 // "contain": the largest w×h with the picture's ratio that fits the box
-const contain = (px: Pixels, w: number, h: number) => {
+export const contain = (px: { width: number; height: number }, w: number, h: number) => {
   const a = px.width / px.height
   return a > w / h ? { w, h: w / a } : { w: h * a, h }
 }
@@ -77,14 +77,21 @@ async function placed(a: Placed, n: number, r: Rand, io: Io): Promise<Points> {
   }
 }
 
-// World space, y up: cover i sits D further down -z. Its doc `center` only drives the camera (Task 10).
+/** Spacing between project covers along −z. */
+export const coverDepth = (vh: number) => 1.25 * cameraBase(vh)
+
+/** Centre (x, y) and box (w × h) of every project cover, world units; cover i sits at z = −i·D. Shared with CoverPlanes. */
+export function coverLayout({ w: vw, h: vh }: View) {
+  const wide = vw >= 1024
+  const w = wide ? Math.min(0.46 * vw, 760) : 0.84 * vw
+  return { D: coverDepth(vh), x: wide ? 0.16 * vw : 0, y: wide ? 0 : 0.12 * vh, w, h: w / 1.6 }
+}
+
+// World space, y up: cover i sits D further down -z. Its doc `center` only drives the camera (Scene Lifecycle).
 // Builds run one after another throughout, so the shared seeded rng stays deterministic.
 async function covers(a: Covers, n: number, view: View, r: Rand, io: Io): Promise<Formation> {
   const { w: vw, h: vh } = view
-  const wide = vw >= 1024
-  const D = 1.25 * cameraBase(vh)
-  const w = wide ? Math.min(0.46 * vw, 760) : 0.84 * vw
-  const h = w / 1.6
+  const { D, x, y, w, h } = coverLayout(view)
   const m = a.items.length
   const [nCovers, nDust] = allocate(n, [1, DUST])
   const per = allocate(nCovers, a.items.map(() => 1))
@@ -92,7 +99,7 @@ async function covers(a: Covers, n: number, view: View, r: Rand, io: Io): Promis
   for (const [i, item] of a.items.entries()) {
     const px = await image(item.src, io)
     const p = px ? pointsFromPixels(px, per[i], { ...contain(px, w, h), mode: 'image' }, r) : framePoints([{ x: 0, y: 0, w, h }], per[i], r)
-    parts.push(shift(p, wide ? 0.16 * vw : 0, wide ? 0 : 0.12 * vh, -i * D, true))
+    parts.push(shift(p, x, y, -i * D, true))
   }
   const dust = shift(dustPoints(nDust, { w: 1.2 * vw, h: vh, d: m * D }, r), 0, 0, (-(m - 1) * D) / 2)
   return { ...concat([...parts, dust]), doc: false, kind: 0 }

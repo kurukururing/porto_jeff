@@ -95,6 +95,7 @@ function engine(parent: RootState['scene']) {
       }
       if (g !== gen || !live) return
       built.set(s.id, { key: s.key, f })
+      if (s.anchors.some((a) => a.kind === 'covers')) sceneState.coverView = view
       sceneState.built[s.id] = s.key
     }
   }

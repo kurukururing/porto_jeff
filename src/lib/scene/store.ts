@@ -13,6 +13,7 @@ export const sceneState = {
   readiness: 0,
   count: 0,
   camZ: 0,
+  coverView: null as { w: number; h: number } | null, // view the covers formation was built with: camera and CoverPlanes use its spacing
   path: 0,
   built: {} as Record<string, string>, // scene id → key of the formation already built
 }

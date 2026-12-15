@@ -91,7 +91,9 @@
       },
       "empty": "Tidak ada project yang cocok.",
       "reset": "Reset filter",
-      "coverPlaceholder": "[Cover 16:10]"
+      "coverPlaceholder": "[Cover 16:10]",
+      "open": "Buka",
+      "caseStudy": "Studi kasus"
     },
     "experience": {
       "label": "Pengalaman",

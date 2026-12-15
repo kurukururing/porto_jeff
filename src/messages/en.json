@@ -91,7 +91,9 @@
       },
       "empty": "No matching projects.",
       "reset": "Reset filter",
-      "coverPlaceholder": "[Cover 16:10]"
+      "coverPlaceholder": "[Cover 16:10]",
+      "open": "Open",
+      "caseStudy": "Case study"
     },
     "experience": {
       "label": "Experience",

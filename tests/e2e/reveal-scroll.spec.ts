@@ -12,7 +12,7 @@ async function statValues() {
 test.describe('reduced motion (default)', () => {
   test('project cards are fully visible right after load and stats show DB values', async ({ page }) => {
     await page.goto('/id')
-    const cards = page.locator('#projects li:has(> div > a)')
+    const cards = page.locator('#projects [data-step]')
     await expect(cards.first()).toBeVisible()
     for (const c of await cards.all()) await expect(c.locator('> div')).toHaveCSS('opacity', '1')
     for (const [i, v] of (await statValues()).entries()) {
@@ -27,7 +27,7 @@ test.describe('motion allowed', () => {
   test('offscreen cards reveal on scroll and stats end at the DB value', async ({ page }) => {
     await page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1'))
     await page.goto('/id', { waitUntil: 'networkidle' })
-    const last = page.locator('#projects li:has(> div > a)').last()
+    const last = page.locator('#projects [data-step]').last()
     await expect(last.locator('[data-reveal]')).toHaveAttribute('data-reveal', 'hidden')
     await last.scrollIntoViewIfNeeded()
     await expect(last.locator('[data-reveal]')).toHaveAttribute('data-reveal', 'shown')
@@ -64,7 +64,7 @@ test.describe('print and heading words', () => {
     test('print shows unrevealed content', async ({ page }) => {
       await page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1'))
       await page.goto('/id', { waitUntil: 'networkidle' })
-      const rev = page.locator('#projects li:has(> div > a)').last().locator('[data-reveal]')
+      const rev = page.locator('#projects [data-step]').last().locator('[data-reveal]')
       await expect(rev).toHaveAttribute('data-reveal', 'hidden')
       await page.emulateMedia({ media: 'print' })
       await expect(rev).toHaveCSS('opacity', '1')

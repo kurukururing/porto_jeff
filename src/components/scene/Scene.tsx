@@ -1,12 +1,16 @@
 'use client'
 
 import { PerformanceMonitor } from '@react-three/drei'
-import { Canvas, useThree, type RootState } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber'
+import { useEffect, useState } from 'react'
 import { cameraBase, DPR_STEPS, FOV, particleCount } from '@/lib/scene/budget'
+import { coverDepth } from '@/lib/scene/build'
+import { coversOf, type SceneSpec } from '@/lib/scene/dom'
+import { stepCursor } from '@/lib/scene/scroll'
 import { sceneState } from '@/lib/scene/store'
 import { leaveImmersive } from '@/lib/scene/use-immersive'
 import { BackgroundStars } from './BackgroundStars'
+import { CoverPlanes } from './CoverPlanes'
 import { Particles } from './Particles'
 
 // DPR_STEPS runs high → low: one rung down, or one rung up but never past the device's own ratio.
@@ -20,19 +24,25 @@ function onCreated({ gl }: RootState) {
   sceneState.count = particleCount({ width: innerWidth, cores: navigator.hardwareConcurrency ?? 4, software: /swiftshader|llvmpipe|software/i.test(renderer) })
 }
 
-/** Keeps the camera where the z = 0 plane maps 1 unit to 1 CSS px, and leaves immersive mode if the GPU drops the context. */
+let seen: SceneSpec[] | null = null
+let centers: number[] = [] // document y of each project step, cached per measured scene list
+
+/**
+ * The one owner of camera z: where the z = 0 plane maps 1 unit to 1 CSS px, minus the fly-through, which reaches
+ * cover i (z = −i·D) when step i sits at the viewport centre. Also leaves immersive mode if the GPU drops the context.
+ */
 function Lifecycle() {
-  const camera = useThree((s) => s.camera)
   const canvas = useThree((s) => s.gl.domElement)
-  useLayoutEffect(() => {
-    const place = () => {
-      sceneState.camZ = cameraBase(innerHeight)
-      camera.position.set(0, 0, sceneState.camZ)
+  // Runs before Particles and CoverPlanes (sibling order), which read sceneState.camZ in the same frame.
+  useFrame(({ camera }) => {
+    const S = sceneState
+    if (S.scenes !== seen) {
+      seen = S.scenes
+      centers = coversOf(seen)?.anchor.items.map((i) => i.center) ?? []
     }
-    place()
-    addEventListener('resize', place)
-    return () => removeEventListener('resize', place)
-  }, [camera])
+    S.camZ = cameraBase(innerHeight) - stepCursor(centers, scrollY, innerHeight) * coverDepth(S.coverView?.h ?? innerHeight)
+    camera.position.set(0, 0, S.camZ)
+  })
   // Detached before R3F's own teardown, whose forceContextLoss() would otherwise read as a lost GPU.
   useEffect(() => {
     canvas.addEventListener('webglcontextlost', leaveImmersive)
@@ -77,6 +87,7 @@ export default function Scene() {
         <Lifecycle />
         <BackgroundStars />
         <Particles />
+        <CoverPlanes />
       </PerformanceMonitor>
     </Canvas>
   )

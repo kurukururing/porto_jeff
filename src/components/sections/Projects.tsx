@@ -16,11 +16,12 @@ export async function Projects({ locale }: { locale: Locale }) {
     title_en: p.title_en,
     skills: p.skills,
     title: pick(p, 'title', locale),
-    summary: pick(p, 'summary', locale),
+    role: pick(p, 'role', locale),
+    year: p.year,
+    hasCaseStudy: p.has_case_study,
     category: PROJECT_CATEGORY[p.type],
     cover_url: p.cover_url,
     cover_alt: p.cover_alt,
-    featured: p.featured,
   }))
   const cover = t('coverPlaceholder')
   return (
@@ -30,11 +31,11 @@ export async function Projects({ locale }: { locale: Locale }) {
         fallback={
           <div>
             <div className="h-11" />
-            <ul className="mt-8 grid grid-flow-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ol data-anchor="covers" className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 immersive:block">
               {items.map((i, n) => (
-                <ProjectCard key={i.slug} item={i} coverPlaceholder={cover} index={n} />
+                <ProjectCard key={i.slug} item={i} coverPlaceholder={cover} index={n} total={items.length} />
               ))}
-            </ul>
+            </ol>
           </div>
         }
       >

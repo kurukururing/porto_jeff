@@ -2,7 +2,6 @@
 
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { usePathname, useRouter } from '@/i18n/navigation'
 import { countByFilter, filterProjects, parseProjectQuery, type ProjectFilter } from '@/lib/project-query'
 import { ProjectCard, type CardItem } from './ProjectCard'
 
@@ -10,16 +9,13 @@ const FILTERS: ProjectFilter[] = ['all', 'fullstack', 'uiux']
 
 export function ProjectFilters({ items, coverPlaceholder }: { items: CardItem[]; coverPlaceholder: string }) {
   const t = useTranslations('sections.projects')
-  const router = useRouter()
-  const pathname = usePathname()
   const sp = useSearchParams()
   const query = parseProjectQuery(sp)
   const counts = countByFilter(items)
   const shown = filterProjects(items, query)
 
-  const update = (type: ProjectFilter) => {
-    router.replace(type === 'all' ? pathname : `${pathname}?type=${type}`, { scroll: false })
-  }
+  // Filtering is client-only, so no server round trip: Next syncs replaceState into useSearchParams (this list, Director).
+  const update = (type: ProjectFilter) => history.replaceState(null, '', type === 'all' ? location.pathname : `?type=${type}`)
 
   return (
     <div>
@@ -39,11 +35,11 @@ export function ProjectFilters({ items, coverPlaceholder }: { items: CardItem[];
         </div>
       </div>
       {shown.length ? (
-        <ul className="mt-8 grid grid-flow-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ol data-anchor="covers" className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 immersive:block">
           {shown.map((i, n) => (
-            <ProjectCard key={i.slug} item={i} coverPlaceholder={coverPlaceholder} index={n} />
+            <ProjectCard key={i.slug} item={i} coverPlaceholder={coverPlaceholder} index={n} total={shown.length} />
           ))}
-        </ul>
+        </ol>
       ) : (
         <div role="status" className="mt-8 flex flex-col items-start gap-4 rounded-card border border-dashed border-border p-8">
           <p>{t('empty')}</p>

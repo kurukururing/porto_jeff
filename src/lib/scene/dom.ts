@@ -87,3 +87,12 @@ export function readScenes(root: ParentNode = document.body): SceneSpec[] {
     }
   })
 }
+
+/** The project fly-through: the first covers anchor and the index of its scene, or null. */
+export function coversOf(scenes: SceneSpec[]): { scene: number; anchor: Extract<AnchorSpec, { kind: 'covers' }> } | null {
+  for (let i = 0; i < scenes.length; i++) {
+    const anchor = scenes[i].anchors.find((a) => a.kind === 'covers')
+    if (anchor) return { scene: i, anchor }
+  }
+  return null
+}

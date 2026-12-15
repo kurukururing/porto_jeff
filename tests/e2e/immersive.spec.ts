@@ -70,6 +70,30 @@ test.describe('motion allowed', () => {
     await expect.poll(() => page.evaluate(() => (window as any).__scene.built.hero)).toBeTruthy()
   })
 
+  test('the camera flies forward through the projects', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    const z = () => page.evaluate(() => (window as any).__scene.camZ as number)
+    const z0 = await z()
+    await page.locator('#projects [data-step]').last().scrollIntoViewIfNeeded()
+    await expect.poll(z).toBeLessThan(z0)
+  })
+
+  test('switching filters rebuilds the fly-through even when the page height stays the same', async ({ page }) => {
+    await page.goto('/id?type=fullstack')
+    await ready(page)
+    const key = () => page.evaluate(() => (window as any).__scene.built.projects as string | undefined)
+    await expect.poll(key, { timeout: 20_000 }).toBeTruthy()
+    const before = await key()
+    // Lock the body height so the ResizeObserver stays quiet, like two filters with the same result count.
+    // The seed gives Full Stack 3 and UI/UX 4, so without this lock the test would pass on the ResizeObserver alone.
+    await page.evaluate(() => { document.body.style.minHeight = `${document.body.offsetHeight + 4000}px` })
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))) // let that resize callback pass first
+    await page.getByRole('button', { name: /^UI\/UX/ }).click()
+    await expect(page).toHaveURL(/type=uiux/)
+    await expect.poll(key, { timeout: 20_000 }).not.toBe(before)
+  })
+
   test('without WebGL the page is complete and static', async ({ page }) => {
     await blockWebGL(page)
     await page.goto('/id', { waitUntil: 'networkidle' })
