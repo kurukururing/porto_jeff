@@ -88,6 +88,27 @@ test.describe('motion allowed', () => {
     expect(violations).toEqual([])
   })
 
+  test('the experience light path follows the scroll; credentials get one frame each', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    const path = () => page.evaluate(() => (window as any).__scene.path as number)
+    await page.locator('#experience [data-node]').first().scrollIntoViewIfNeeded()
+    const a = await path()
+    await page.locator('#experience [data-node]').last().scrollIntoViewIfNeeded()
+    await expect.poll(path).toBeGreaterThan(a)
+    await expect(page.locator('#credentials [data-anchor="frames"] [data-frame]')).toHaveCount(await page.locator('#credentials li').count())
+  })
+
+  test('axe: glass experience and credential cards keep their contrast over the canvas', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    for (const id of ['experience', 'credentials']) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded()
+      const { violations } = await new AxeBuilder({ page }).include(`#${id}`).withRules(['color-contrast', 'aria-hidden-focus']).analyze()
+      expect(violations).toEqual([])
+    }
+  })
+
   test('switching filters rebuilds the fly-through even when the page height stays the same', async ({ page }) => {
     await page.goto('/id?type=fullstack')
     await ready(page)

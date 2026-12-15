@@ -7,7 +7,7 @@ import { buildFormation, introFormation, type Formation } from '@/lib/scene/buil
 import { cameraBase } from '@/lib/scene/budget'
 import type { SceneSpec } from '@/lib/scene/dom'
 import { hash, rng } from '@/lib/scene/rng'
-import { computeScroll } from '@/lib/scene/scroll'
+import { computeScroll, stepCursor } from '@/lib/scene/scroll'
 import { sceneState } from '@/lib/scene/store'
 import { fragmentShader, vertexShader } from './shaders'
 
@@ -54,6 +54,7 @@ function engine(parent: RootState['scene']) {
   const aim = new Vector2()
   let stopReady: (() => void) | undefined
   let live = true
+  let nodeYs: number[] = [] // document y of each experience node, cached per measured scene list
 
   const upload = (a: Formation, b: Formation) => {
     const put = (side: typeof from, f: Formation) => {
@@ -107,6 +108,8 @@ function engine(parent: RootState['scene']) {
     const s = (S.scroll = computeScroll(S.bounds, scrollY, innerHeight, S.maxScroll)) // before rebuild: it orders by active
     if (S.scenes !== scenes) {
       scenes = S.scenes
+      const path = scenes.flatMap((sc) => sc.anchors).find((a) => a.kind === 'path')
+      nodeYs = path?.kind === 'path' ? path.nodes.map((nd) => path.box.y + nd.y) : []
       void rebuild(scenes, { w: vw, h: vh })
     }
 
@@ -150,6 +153,8 @@ function engine(parent: RootState['scene']) {
       tilt.lerp(aim.set(-(p.y / vh - 0.5), p.x / vw - 0.5).multiplyScalar(2 * TILT), 0.1)
     } else tilt.multiplyScalar(0.9)
 
+    // same scale as pathPoints meta: node k sits at s = k / (m - 1)
+    u.uPath.value = S.path = nodeYs.length > 1 ? stepCursor(nodeYs, scrollY, vh) / (nodeYs.length - 1) : 1
     u.uHi.value.set(S.highlight.cluster, S.highlight.star)
     u.uTime.value = clock.elapsedTime
     u.uScroll.value = scrollY

@@ -9,13 +9,13 @@ export async function Experience({ locale }: { locale: Locale }) {
   const fmt = (d: string) => format.dateTime(new Date(d), { month: 'short', year: 'numeric', timeZone: 'UTC' })
   return (
     <Section id="experience" label={t('label')} sceneLabel={ts('experience')} title={t('title')} isEmpty={items.length === 0}>
-      <ol className="space-y-6 border-l border-border pl-6">
+      <ol data-anchor="path" className="space-y-6 border-l border-border pl-6">
         {items.map((e, n) => {
           const bullets = e.bullets_en.length > 0 && locale === 'en' ? e.bullets_en : e.bullets_id
           return (
             <li key={e.id} className="relative">
-              <Reveal index={n} className="rounded-card border border-border bg-card p-6">
-                <span aria-hidden className="absolute top-8 -left-[31px] size-2.5 rounded-full bg-primary" />
+              <span data-node aria-hidden className="absolute top-8 -left-[31px] size-2.5 rounded-full bg-primary" />
+              <Reveal index={n} className="glass p-6">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="rounded-pill border border-border px-2 py-0.5 font-mono text-label uppercase text-brand-text">
                     {t(`kinds.${e.kind}`)}

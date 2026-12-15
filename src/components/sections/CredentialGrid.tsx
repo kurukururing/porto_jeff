@@ -11,15 +11,17 @@ export function CredentialGrid({ items, verifyLabel, placeholderLabel }: { items
   const [open, setOpen] = useState<number | null>(null)
   return (
     <>
-      <ul className="grid gap-6 lg:grid-cols-3">
+      <ul data-anchor="frames" className="grid gap-6 lg:grid-cols-3">
         {items.map((c, i) => (
-          <li key={c.id} data-tilt className="flex flex-col rounded-card border border-border bg-card p-4">
+          <li key={c.id} className="glass flex flex-col p-4">
             <button type="button" onClick={() => setOpen(i)} className="flex-1 rounded-input text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-              {c.src ? (
-                <Image src={c.src} alt="" width={480} height={360} className="aspect-[4/3] w-full rounded-input object-cover" />
-              ) : (
-                <Placeholder label={placeholderLabel} ratio="4/3" />
-              )}
+              <div data-frame>
+                {c.src ? (
+                  <Image src={c.src} alt="" width={480} height={360} className="aspect-[4/3] w-full rounded-input object-cover" />
+                ) : (
+                  <Placeholder label={placeholderLabel} ratio="4/3" />
+                )}
+              </div>
               <span className="mt-4 block font-semibold">{c.title}</span>
               <span className="block text-muted-foreground">{c.issuer}</span>
               {c.date && <span className="block font-mono text-label text-muted-foreground">{c.date}</span>}
