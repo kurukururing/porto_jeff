@@ -120,3 +120,15 @@ test('intro sphere is a shell', () => {
     expect(d).toBeLessThanOrEqual(1000)
   }
 })
+
+test('stars: a bigger budget dims the halo so its total glow stays the same', () => {
+  const s = [{ x: 0, y: 0, cluster: 0, index: 0 }]
+  const glow = (n: number) => {
+    const p = starPoints(s, n, rng(9))
+    let sum = 0
+    for (let i = 0; i < n; i++) if (p.meta[i] === -1) sum += p.col[i * 4] // rgb = tint × alpha
+    return sum
+  }
+  expect(glow(20_000)).toBeCloseTo(glow(5_000), 3)
+  expect(glow(5_000) / glow(1_000)).toBeLessThan(1.2) // ≈ HALO_REF points either side of the cap
+})

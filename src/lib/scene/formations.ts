@@ -134,7 +134,8 @@ export function pointsFromPixels(
 }
 
 export const STAR_CORE = 24 // points per star core
-export const EDGE_PER_PX = 0.6 // line points per px of edge length
+export const EDGE_PER_PX = 0.6 // line points per px of edge length (doc px)
+export const HALO_REF = 1100 // halo points per star the halo alpha was tuned at (software tier)
 
 export function starPoints(
   stars: { x: number; y: number; cluster: number; index: number }[],
@@ -165,10 +166,12 @@ export function starPoints(
       put(out, i++, a.x + (b.x - a.x) * t + jit(r, 0.6), a.y + (b.y - a.y) * t + jit(r, 0.6), jit(r, 0.6), 0.8, 0.9, a.cluster * 100 + 99)
     }
   })
-  // The rest: a faint, wide halo round each star, no role (meta -1).
+  // The rest: a faint, wide halo round each star, no role (meta -1). Alpha falls with density so a
+  // high-tier budget (5× the points) glows like the tuned ~1100 points per star, not 5× brighter.
+  const haloAlpha = stars.length ? 0.15 * Math.min(1, HALO_REF / ((n - i) / stars.length)) : 0
   for (let k = 0; i < n && stars.length; k = (k + 1) % stars.length) {
     const s = stars[k]
-    put(out, i++, s.x + gauss(r) * 50, s.y + gauss(r) * 50, gauss(r) * 20, 0.6, 0.15)
+    put(out, i++, s.x + gauss(r) * 50, s.y + gauss(r) * 50, gauss(r) * 20, 0.6, haloAlpha)
   }
   return out
 }
