@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- specs read ad-hoc test hooks off window (window.__scene, init-script flags) */
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { blockWebGL } from './helpers/webgl'
 
@@ -77,6 +78,14 @@ test.describe('motion allowed', () => {
     const z0 = await z()
     await page.locator('#projects [data-step]').last().scrollIntoViewIfNeeded()
     await expect.poll(z).toBeLessThan(z0)
+  })
+
+  test('axe: glass project cards keep their contrast over the canvas', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    await page.locator('#projects [data-step]').first().scrollIntoViewIfNeeded()
+    const { violations } = await new AxeBuilder({ page }).include('#projects').withRules(['color-contrast', 'aria-hidden-focus']).analyze()
+    expect(violations).toEqual([])
   })
 
   test('switching filters rebuilds the fly-through even when the page height stays the same', async ({ page }) => {
