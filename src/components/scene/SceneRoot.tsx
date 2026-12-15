@@ -5,6 +5,7 @@ import { Component, Suspense, type ReactNode } from 'react'
 import { leaveImmersive, useImmersive } from '@/lib/scene/use-immersive'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { Director } from './Director'
+import { Opener } from './Opener'
 import { SmoothScroll } from './SmoothScroll'
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false })
@@ -34,6 +35,7 @@ export function SceneRoot() {
         <Director />
       </Suspense>
       {!reduced && <SmoothScroll />}
+      {immersive && <Opener />}
       {immersive && (
         <SceneBoundary>
           <Scene />
