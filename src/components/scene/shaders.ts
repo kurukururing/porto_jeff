@@ -38,6 +38,8 @@ export const vertexShader = /* glsl */ `
     float cluster = floor((meta + 0.5) / 100.0); // +0.5: GLSL division may round c·100 down to c−1
     if (kind == 1.0 && meta >= 0.0 && cluster == uHi.x)
       return vec2(1.6, meta - 100.0 * cluster == uHi.y ? 2.6 : 1.0);
+    // star cores are already saturated (additive), so a highlight reads by dimming the other clusters
+    if (kind == 1.0 && meta >= 0.0 && uHi.x >= 0.0) return vec2(0.4, 1.0);
     if (kind == 2.0 && meta >= 0.0 && meta > uPath) return vec2(0.25, 1.0);
     return vec2(1.0);
   }
