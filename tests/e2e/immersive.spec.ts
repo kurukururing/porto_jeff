@@ -1,0 +1,54 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- specs read ad-hoc test hooks off window (window.__scene, init-script flags) */
+import { expect, test, type Page } from '@playwright/test'
+import { blockWebGL } from './helpers/webgl'
+
+const html = (page: Page) => page.locator('html')
+const canvas = (page: Page) => page.locator('.scene-canvas')
+const ready = (page: Page) => expect(html(page)).toHaveAttribute('data-scene-ready', '', { timeout: 40_000 })
+
+test.describe('motion allowed', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  test.setTimeout(60_000)
+  test.beforeEach(async ({ page }) => page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1')))
+
+  test('flag is set before hydration and the scene comes alive', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.addInitScript(() =>
+      document.addEventListener('DOMContentLoaded', () => {
+        ;(window as any).__flagAtDcl = document.documentElement.hasAttribute('data-immersive')
+      }),
+    )
+    await page.goto('/id')
+    expect(await page.evaluate(() => (window as any).__flagAtDcl)).toBe(true)
+    await ready(page)
+    await expect(canvas(page)).toHaveAttribute('aria-hidden', 'true')
+    await expect(canvas(page)).toHaveCSS('pointer-events', 'none')
+    expect(errors).toEqual([])
+  })
+
+  test('losing the WebGL context falls back to the plain page', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    await page.evaluate(() =>
+      document.querySelector<HTMLCanvasElement>('.scene-canvas canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
+    )
+    await expect(html(page)).not.toHaveAttribute('data-immersive')
+    await expect(canvas(page)).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('without WebGL the page is complete and static', async ({ page }) => {
+    await blockWebGL(page)
+    await page.goto('/id', { waitUntil: 'networkidle' })
+    await expect(html(page)).not.toHaveAttribute('data-immersive')
+    await expect(canvas(page)).toHaveCount(0)
+    await expect(page.locator('#contact').getByRole('button', { name: 'Kirim pesan' })).toBeEnabled()
+  })
+})
+
+test('reduced motion: no flag, no canvas', async ({ page }) => {
+  await page.goto('/id', { waitUntil: 'networkidle' })
+  await expect(html(page)).not.toHaveAttribute('data-immersive')
+  await expect(canvas(page)).toHaveCount(0)
+})

@@ -1,7 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
+import { blockWebGL } from './helpers/webgl'
 
 // Global config sets reducedMotion: 'reduce' so other specs are not blocked by the overlay.
 test.use({ reducedMotion: 'no-preference' })
+// keep the scene chunks out of the overlay's fixed-timer race (spec is deleted in Task 8)
+test.beforeEach(({ page }) => blockWebGL(page))
 
 const overlay = (page: Page) => page.getByRole('dialog', { name: 'Memuat' })
 const hydrated = (page: Page) =>
