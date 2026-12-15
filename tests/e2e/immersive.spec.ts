@@ -42,6 +42,24 @@ test.describe('motion allowed', () => {
     expect(errors).toEqual([])
   })
 
+  test('every scene gets a formation and the page bottom shows the last one', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    await expect
+      .poll(() => page.evaluate(() => {
+        const s = (window as any).__scene
+        return s.scenes.every((x: { id: string; key: string }) => s.built[x.id] === x.key)
+      }), { timeout: 20_000 })
+      .toBe(true)
+    await page.keyboard.press('End')
+    await expect
+      .poll(() => page.evaluate(() => {
+        const s = (window as any).__scene
+        return s.scroll.active === s.scenes.length - 1 && s.scroll.from === s.scroll.to
+      }))
+      .toBe(true)
+  })
+
   test('without WebGL the page is complete and static', async ({ page }) => {
     await blockWebGL(page)
     await page.goto('/id', { waitUntil: 'networkidle' })

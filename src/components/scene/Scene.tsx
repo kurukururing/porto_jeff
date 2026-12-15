@@ -1,12 +1,13 @@
 'use client'
 
 import { PerformanceMonitor } from '@react-three/drei'
-import { addAfterEffect, Canvas, useThree, type RootState } from '@react-three/fiber'
+import { Canvas, useThree, type RootState } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { cameraBase, DPR_STEPS, FOV, particleCount } from '@/lib/scene/budget'
 import { sceneState } from '@/lib/scene/store'
 import { leaveImmersive } from '@/lib/scene/use-immersive'
 import { BackgroundStars } from './BackgroundStars'
+import { Particles } from './Particles'
 
 // DPR_STEPS runs high → low: one rung down, or one rung up but never past the device's own ratio.
 const stepDown = (dpr: number) => DPR_STEPS.find((s) => s < dpr) ?? dpr
@@ -44,25 +45,15 @@ function Lifecycle() {
 export default function Scene() {
   const [dpr, setDpr] = useState(() => Math.min(devicePixelRatio, DPR_STEPS[0]))
 
+  // 0.3 → 0.5 here; Particles takes it to 0.9 (first formation) and 1 (first intro frame, data-scene-ready).
   useEffect(() => {
     let live = true
-    let stop: (() => void) | undefined
     sceneState.readiness = 0.3
     document.fonts.ready.then(() => {
-      if (!live) return
-      sceneState.readiness = 0.5
-      // after-effects run once R3F has rendered a frame
-      stop = addAfterEffect(() => {
-        stop?.()
-        // a frame can still render after a context-loss fallback
-        if (!document.documentElement.hasAttribute('data-immersive')) return
-        sceneState.readiness = 1
-        document.documentElement.setAttribute('data-scene-ready', '')
-      })
+      if (live) sceneState.readiness = Math.max(sceneState.readiness, 0.5) // a dust-only formation can beat the fonts
     })
     return () => {
       live = false
-      stop?.()
       sceneState.readiness = 0
     }
   }, [])
@@ -85,6 +76,7 @@ export default function Scene() {
       >
         <Lifecycle />
         <BackgroundStars />
+        <Particles />
       </PerformanceMonitor>
     </Canvas>
   )

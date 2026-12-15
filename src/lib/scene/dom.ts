@@ -71,13 +71,16 @@ export function readScenes(root: ParentNode = document.body): SceneSpec[] {
   return all(root, '[data-scene]').map((el) => {
     const r = el.getBoundingClientRect()
     const anchors = all(el, '[data-anchor]').flatMap((a) => anchorOf(a, el) ?? [])
+    const top = Math.round(r.top + scrollY)
+    const height = Math.round(r.height)
     // `el` is a DOM node; covers live in world space, so their document `center` never changes the formation.
-    const json = JSON.stringify(anchors, (k, v) => (k === 'el' || k === 'center' ? undefined : v))
+    // top/height: every doc formation carries dust over its section rect.
+    const json = JSON.stringify({ top, height, anchors }, (k, v) => (k === 'el' || k === 'center' ? undefined : v))
     return {
       id: el.dataset.scene ?? '',
       label: el.dataset.label ?? null,
-      top: Math.round(r.top + scrollY),
-      height: Math.round(r.height),
+      top,
+      height,
       anchors,
       // innerHeight is left out on purpose: a mobile toolbar showing or hiding must not trigger a rebuild.
       key: String(hash(json) + innerWidth),
