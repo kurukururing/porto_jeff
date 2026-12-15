@@ -20,7 +20,8 @@
       "experience": "Pengalaman",
       "credentials": "Sertifikat",
       "contact": "Kontak"
-    }
+    },
+    "scrollHint": "Gulir untuk menjelajah"
   },
   "footer": {
     "rights": "Seluruh hak cipta dilindungi.",
@@ -37,7 +38,7 @@
   "sections": {
     "hero": {
       "label": "Halo",
-      "ctaProjects": "Lihat Project",
+      "ctaProjects": "Lihat karya",
       "ctaCv": "Unduh CV"
     },
     "about": {

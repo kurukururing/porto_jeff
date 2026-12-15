@@ -10,12 +10,12 @@ test('hero shows identity and CTAs without scrolling', async ({ page }) => {
   await expect(hero.getByText('Full Stack Developer', { exact: true })).toBeInViewport()
   await expect(hero.getByText('UI/UX Designer', { exact: true })).toBeInViewport()
   await expect(hero.getByText(/Veteran/)).toBeInViewport()
-  await expect(hero.getByRole('link', { name: 'Lihat Project' })).toBeInViewport()
+  await expect(hero.getByRole('link', { name: 'Lihat karya' })).toBeInViewport()
   await expect(hero.getByRole('link', { name: 'Unduh CV' })).toBeInViewport()
 })
 
-test('"Lihat Project" scrolls to #projects', async ({ page }) => {
-  await page.getByRole('link', { name: 'Lihat Project' }).click()
+test('"Lihat karya" scrolls to #projects', async ({ page }) => {
+  await page.getByRole('link', { name: 'Lihat karya' }).click()
   await expect(page).toHaveURL(/#projects$/)
   await expect(page.locator('#projects')).toBeInViewport()
 })

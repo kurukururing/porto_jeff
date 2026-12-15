@@ -60,11 +60,22 @@ test.describe('motion allowed', () => {
       .toBe(true)
   })
 
+  test('the hero portrait and the stats feed the canvas; the fallback fades once ready', async ({ page }) => {
+    await page.goto('/id')
+    await ready(page)
+    const portrait = page.locator('#hero [data-anchor="portrait"]')
+    await expect(portrait).toHaveAttribute('data-text', 'GFJ') // seed has no photo: particles form the initials
+    await expect(portrait.locator('.anchor-fallback')).toHaveCSS('opacity', '0')
+    await expect(page.locator('#about [data-anchor="text"]')).toHaveCount(3)
+    await expect.poll(() => page.evaluate(() => (window as any).__scene.built.hero)).toBeTruthy()
+  })
+
   test('without WebGL the page is complete and static', async ({ page }) => {
     await blockWebGL(page)
     await page.goto('/id', { waitUntil: 'networkidle' })
     await expect(html(page)).not.toHaveAttribute('data-immersive')
     await expect(canvas(page)).toHaveCount(0)
+    await expect(page.locator('#hero [data-anchor="portrait"] .anchor-fallback')).toBeVisible()
     await expect(page.locator('#contact').getByRole('button', { name: 'Kirim pesan' })).toBeEnabled()
   })
 })

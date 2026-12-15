@@ -20,7 +20,8 @@
       "experience": "Experience",
       "credentials": "Credentials",
       "contact": "Contact"
-    }
+    },
+    "scrollHint": "Scroll to explore"
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -37,7 +38,7 @@
   "sections": {
     "hero": {
       "label": "Hello",
-      "ctaProjects": "View Projects",
+      "ctaProjects": "View work",
       "ctaCv": "Download CV"
     },
     "about": {

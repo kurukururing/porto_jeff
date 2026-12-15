@@ -135,6 +135,13 @@
   }
 }
 
+/* Halftone photo for the no-canvas hero: a 6 px dot screen intersected with an oval vignette. */
+@utility halftone {
+  mask-image: radial-gradient(circle, #000 55%, transparent 60%), radial-gradient(closest-side, #000 60%, transparent);
+  mask-size: 6px 6px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
 @utility text-gradient {
   background-image: var(--brand-gradient);
   background-clip: text;
