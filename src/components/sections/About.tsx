@@ -15,7 +15,7 @@ export async function About({ locale }: { locale: Locale }) {
       label={t('label')}
       sceneLabel={ts('about')}
       title={t('title')}
-      isEmpty={!bio && !profile?.photo_url}
+      isEmpty={!bio && !stats.length}
       placeholder={{ label: t('photoPlaceholder'), ratio: '4/5' }}
     >
       {profile && (

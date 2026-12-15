@@ -24,7 +24,7 @@ export async function Hero({ locale }: { locale: Locale }) {
                 src={profile.photo_url}
                 alt={profile.photo_alt || profile.name}
                 fill
-                sizes="(min-width: 768px) 480px, 100vw"
+                sizes="(min-width: 768px) 45svh, 100vw"
                 loading="eager"
                 fetchPriority="high"
                 className="halftone object-contain"
@@ -61,7 +61,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               </a>
             )}
           </div>
-          <p className="mt-6 max-w-prose text-muted-foreground">{pick(profile, 'bio', locale)}</p>
+          <p className="mt-6 hidden max-w-prose text-muted-foreground sm:block">{pick(profile, 'bio', locale)}</p>
           <p className="mt-8 hidden items-center gap-3 font-mono text-label uppercase text-muted-foreground immersive:flex">
             <span aria-hidden className="h-px w-8 bg-current" />
             {ts('scrollHint')}
