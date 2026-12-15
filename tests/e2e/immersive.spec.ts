@@ -28,6 +28,8 @@ test.describe('motion allowed', () => {
   })
 
   test('losing the WebGL context falls back to the plain page', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
     await page.goto('/id')
     await ready(page)
     await page.evaluate(() =>
@@ -36,6 +38,8 @@ test.describe('motion allowed', () => {
     await expect(html(page)).not.toHaveAttribute('data-immersive')
     await expect(canvas(page)).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(html(page)).not.toHaveAttribute('data-scene-ready')
+    expect(errors).toEqual([])
   })
 
   test('without WebGL the page is complete and static', async ({ page }) => {

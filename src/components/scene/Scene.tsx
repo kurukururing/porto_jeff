@@ -54,6 +54,8 @@ export default function Scene() {
       // after-effects run once R3F has rendered a frame
       stop = addAfterEffect(() => {
         stop?.()
+        // a frame can still render after a context-loss fallback
+        if (!document.documentElement.hasAttribute('data-immersive')) return
         sceneState.readiness = 1
         document.documentElement.setAttribute('data-scene-ready', '')
       })
@@ -61,6 +63,7 @@ export default function Scene() {
     return () => {
       live = false
       stop?.()
+      sceneState.readiness = 0
     }
   }, [])
 
