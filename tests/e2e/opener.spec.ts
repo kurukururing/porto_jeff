@@ -21,8 +21,25 @@ test.describe('motion allowed', () => {
     await page.goto('/id')
     await expect(page.getByRole('dialog', { name: 'Memuat' })).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // the 3 s cap counts from mount (before visible): closing within 2 s of the press proves Esc, fade + load lag included
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 2_000 })
     await expect(page.locator('html')).not.toHaveAttribute('data-opening')
+  })
+
+  test('Skip closes it', async ({ page }) => {
+    await page.goto('/id')
+    await page.getByRole('dialog', { name: 'Memuat' }).getByRole('button', { name: 'Lewati' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 2_000 })
+    expect(await page.evaluate(() => sessionStorage.getItem('preloader-seen'))).toBe('1')
+  })
+
+  test('a page without scenes still closes at the 3 s cap', async ({ page }) => {
+    await page.goto('/id/projects/nama-project-1') // project detail: no [data-scene] (until Task 13), readiness never reaches 1
+    const dialog = page.getByRole('dialog', { name: 'Memuat' })
+    await expect(dialog).toBeVisible()
+    const shownAt = Date.now()
+    await expect(dialog).toBeHidden({ timeout: 6_000 })
+    expect(Date.now() - shownAt).toBeGreaterThan(2_000)
   })
 
   test('no WebGL: no opener', async ({ page }) => {
