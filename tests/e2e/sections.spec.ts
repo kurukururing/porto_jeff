@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- specs read ad-hoc test hooks off window (window.__scene) */
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
@@ -10,6 +11,24 @@ test('skill groups render in category order', async ({ page }) => {
   expect(labels).toEqual(['Frontend', 'Backend', 'Database', 'UI/UX', 'Tools'])
   await expect(page.locator('#skills').getByText('Membangun aplikasi web dari antarmuka hingga API dan database.')).toBeVisible()
   await expect(page.locator('#skills').getByText('Riset, wireframe, hingga prototipe yang teruji pada pengguna.')).toBeVisible()
+})
+
+test('skill clusters never overlap on desktop', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'desktop layout')
+  const boxes = await page.locator('#skills [data-testid="skill-group"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)
+})
+
+test('hovering or focusing a skill lights its star', async ({ page }) => {
+  const hi = () => page.evaluate(() => (window as any).__scene.highlight)
+  const first = page.locator('#skills [data-star]').first()
+  await first.hover()
+  await expect.poll(hi).toEqual({ cluster: 0, star: 0 })
+  await page.mouse.move(0, 0)
+  await expect.poll(hi).toEqual({ cluster: -1, star: -1 })
+  await first.focus()
+  await expect.poll(async () => (await hi()).cluster).toBe(0)
 })
 
 test('axe: no color-contrast or aria violations on hero and skills', async ({ page }) => {

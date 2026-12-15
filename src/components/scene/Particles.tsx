@@ -149,6 +149,7 @@ function engine(parent: RootState['scene']) {
       tilt.lerp(aim.set(-(p.y / vh - 0.5), p.x / vw - 0.5).multiplyScalar(2 * TILT), 0.1)
     } else tilt.multiplyScalar(0.9)
 
+    u.uHi.value.set(S.highlight.cluster, S.highlight.star)
     u.uTime.value = clock.elapsedTime
     u.uScroll.value = scrollY
     u.uView.value.set(vw, vh)
