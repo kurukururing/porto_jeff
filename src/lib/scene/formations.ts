@@ -133,6 +133,9 @@ export function pointsFromPixels(
   return out
 }
 
+export const STAR_CORE = 24 // points per star core
+export const EDGE_PER_PX = 0.6 // line points per px of edge length
+
 export function starPoints(
   stars: { x: number; y: number; cluster: number; index: number }[],
   n: number,
@@ -145,22 +148,28 @@ export function starPoints(
     if (nx) edges.push([s, nx])
   }
   const out = make(n)
-  const [nCore, nEdge] = edges.length ? allocate(n, [0.4, 0.6]) : [n, 0]
+  // Additive blending saturates fast: cap cores and lines so stars stay crisp and the highlight dimming reads.
+  const lens = edges.map(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y))
+  const want = [stars.length * STAR_CORE, Math.round(lens.reduce((a, b) => a + b, 0) * EDGE_PER_PX)]
+  const [nCore, nEdge] = want[0] + want[1] > n ? allocate(n, want) : want
   let i = 0
-  if (stars.length) {
-    const per = allocate(nCore, stars.map(() => 1))
-    stars.forEach((s, k) => {
-      for (let j = 0; j < per[k]; j++)
-        put(out, i++, s.x + gauss(r) * 3, s.y + gauss(r) * 3, gauss(r) * 3, 1.6, 1, s.cluster * 100 + s.index)
-    })
-  }
-  const per = allocate(nEdge, edges.map(() => 1))
+  const per = allocate(nCore, stars.map(() => 1))
+  stars.forEach((s, k) => {
+    for (let j = 0; j < per[k]; j++)
+      put(out, i++, s.x + gauss(r), s.y + gauss(r), gauss(r), 1.6, 1, s.cluster * 100 + s.index)
+  })
+  const perEdge = allocate(nEdge, lens)
   edges.forEach(([a, b], k) => {
-    for (let j = 0; j < per[k]; j++) {
-      const t = r()
-      put(out, i++, a.x + (b.x - a.x) * t + jit(r, 1.5), a.y + (b.y - a.y) * t + jit(r, 1.5), jit(r, 1.5), 0.8, 1, a.cluster * 100 + 99)
+    for (let j = 0; j < perEdge[k]; j++) {
+      const t = (j + r()) / perEdge[k] // stratified: an even line, no gaps or clumps
+      put(out, i++, a.x + (b.x - a.x) * t + jit(r, 0.6), a.y + (b.y - a.y) * t + jit(r, 0.6), jit(r, 0.6), 0.8, 0.9, a.cluster * 100 + 99)
     }
   })
+  // The rest: a faint, wide halo round each star, no role (meta -1).
+  for (let k = 0; i < n && stars.length; k = (k + 1) % stars.length) {
+    const s = stars[k]
+    put(out, i++, s.x + gauss(r) * 50, s.y + gauss(r) * 50, gauss(r) * 20, 0.6, 0.15)
+  }
   return out
 }
 

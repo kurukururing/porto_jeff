@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  allocate, dustPoints, framePoints, hasAlpha, pathPoints, pointsFromPixels, spherePoints, starPoints,
+  allocate, dustPoints, EDGE_PER_PX, framePoints, hasAlpha, pathPoints, pointsFromPixels, spherePoints, STAR_CORE, starPoints,
   type Pixels, type Points,
 } from '@/lib/scene/formations'
 import { rng } from '@/lib/scene/rng'
@@ -65,6 +65,26 @@ test('stars: edges only chain consecutive stars inside one cluster', () => {
   const p = starPoints(stars, 2000, rng(7))
   for (let i = 0; i < 2000; i++)
     if (p.meta[i] % 100 === 99) expect(Math.min(Math.abs(Y(p, i)), Math.abs(X(p, i) - 100))).toBeLessThan(4) // only 0-1 and 1-2
+})
+test('stars: cores and lines are capped; the rest is a role-less halo, in order cores → lines → halo', () => {
+  const stars = [
+    { x: 0, y: 0, cluster: 0, index: 0 }, { x: 100, y: 0, cluster: 0, index: 1 }, { x: 500, y: 500, cluster: 1, index: 0 },
+  ]
+  const p = starPoints(stars, 5000, rng(12))
+  expect(p.meta.length).toBe(5000)
+  const count = (m: number) => p.meta.filter((v) => v === m).length
+  for (const m of [0, 1, 100]) expect(count(m)).toBe(STAR_CORE)
+  expect(count(99)).toBe(Math.round(100 * EDGE_PER_PX))
+  expect(count(-1)).toBe(5000 - 3 * STAR_CORE - Math.round(100 * EDGE_PER_PX))
+  const phase = Array.from(p.meta, (m) => (m === -1 ? 2 : m % 100 === 99 ? 1 : 0))
+  expect(phase).toEqual([...phase].sort())
+  for (let i = 0; i < 5000; i++) if (p.meta[i] === -1) expect(p.col[i * 4]).toBeLessThan(0.2) // faint
+})
+test('stars: a budget below the caps is split proportionally, with no halo', () => {
+  const stars = [{ x: 0, y: 0, cluster: 0, index: 0 }, { x: 100, y: 0, cluster: 0, index: 1 }]
+  const p = starPoints(stars, 20, rng(13))
+  expect(p.meta.includes(-1)).toBe(false)
+  expect(p.meta.filter((v) => v === 99).length).toBeGreaterThan(0)
 })
 test('path: meta runs 0→1 from the first node to the last', () => {
   const nodes = [{ x: 0, y: 0 }, { x: 50, y: 300 }, { x: 0, y: 600 }]

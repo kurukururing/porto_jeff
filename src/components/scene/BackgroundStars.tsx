@@ -31,16 +31,18 @@ const fragmentShader = /* glsl */ `
 function stars() {
   const r = rng(1)
   const n = innerWidth < 768 ? 1500 : 3000
-  const spread = 1.6 * Math.max(innerWidth, innerHeight)
-  const near = cameraBase(innerHeight) - 200
+  const base = cameraBase(innerHeight)
+  // x, y spread grows with distance to the camera, so every depth fills the frustum instead of piling up at the centre
+  const spread = (1.2 * Math.max(innerWidth, innerHeight)) / 2 / base
   const position = new Float32Array(n * 3)
   const size = new Float32Array(n)
   const alpha = new Float32Array(n)
   const seed = new Float32Array(n)
   for (let i = 0; i < n; i++) {
-    position[i * 3] = (r() * 2 - 1) * spread
-    position[i * 3 + 1] = (r() * 2 - 1) * spread
-    position[i * 3 + 2] = -40_000 + r() * (near + 40_000)
+    const z = -40_000 + r() * (base - 200 + 40_000)
+    position[i * 3] = (r() * 2 - 1) * spread * (base - z)
+    position[i * 3 + 1] = (r() * 2 - 1) * spread * (base - z)
+    position[i * 3 + 2] = z
     size[i] = 1 + r() * 1.2
     alpha[i] = 0.35 + r() * 0.55
     seed[i] = r() * Math.PI * 2
