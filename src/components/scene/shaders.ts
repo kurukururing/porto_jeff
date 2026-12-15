@@ -35,8 +35,9 @@ export const vertexShader = /* glsl */ `
 
   // x: brightness, y: size multiplier for one endpoint
   vec2 role(float kind, float meta) {
-    if (kind == 1.0 && meta >= 0.0 && floor(meta / 100.0) == uHi.x)
-      return vec2(1.6, mod(meta, 100.0) == uHi.y ? 2.6 : 1.0);
+    float cluster = floor((meta + 0.5) / 100.0); // +0.5: GLSL division may round c·100 down to c−1
+    if (kind == 1.0 && meta >= 0.0 && cluster == uHi.x)
+      return vec2(1.6, meta - 100.0 * cluster == uHi.y ? 2.6 : 1.0);
     if (kind == 2.0 && meta >= 0.0 && meta > uPath) return vec2(0.25, 1.0);
     return vec2(1.0);
   }
@@ -67,7 +68,7 @@ export const vertexShader = /* glsl */ `
     t = t * t * (3.0 - 2.0 * t);
 
     vec3 p = mix(a, b, t);
-    vec3 q = (a + b) * 0.002 + aSeed * 10.0;
+    vec3 q = (aFrom + aTo) * 0.002 + aSeed * 10.0; // raw positions: the flight path must not slide with scroll
     p += (vec3(noise(q), noise(q + 17.0), noise(q + 31.0)) * 2.0 - 1.0) * 80.0 * sin(3.14159265 * t);
     p.xy += vec2(sin(uTime * 0.9 + aSeed * 40.0), cos(uTime * 0.7 + aSeed * 30.0)) * 1.5;
 

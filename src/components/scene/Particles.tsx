@@ -85,14 +85,17 @@ function engine(parent: RootState['scene']) {
     for (const [i, s] of todo.entries()) {
       if (i) await frame()
       if (g !== gen || !live) return
+      let f
       try {
-        const f = await buildFormation(s, n, view, rng(hash(s.id + s.key)))
-        if (g !== gen || !live) return
-        built.set(s.id, { key: s.key, f })
-        sceneState.built[s.id] = s.key
+        f = await buildFormation(s, n, view, rng(hash(s.id + s.key)))
       } catch (e) {
         console.error('[scene] formation failed', s.id, e)
+        // dust-only needs no I/O, so a failed scene never stalls the intro or the scroll pairs
+        f = await buildFormation({ ...s, anchors: [] }, n, view, rng(hash(s.id + s.key)))
       }
+      if (g !== gen || !live) return
+      built.set(s.id, { key: s.key, f })
+      sceneState.built[s.id] = s.key
     }
   }
 
@@ -100,12 +103,12 @@ function engine(parent: RootState['scene']) {
     const S = sceneState
     const vw = size.width
     const vh = size.height
+    const s = (S.scroll = computeScroll(S.bounds, scrollY, innerHeight, S.maxScroll)) // before rebuild: it orders by active
     if (S.scenes !== scenes) {
       scenes = S.scenes
       void rebuild(scenes, { w: vw, h: vh })
     }
 
-    const s = (S.scroll = computeScroll(S.bounds, scrollY, innerHeight, S.maxScroll))
     const target = (k: number) => built.get(S.scenes[k]?.id ?? '')?.f
     const current = target(s.active)
 
