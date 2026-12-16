@@ -78,6 +78,14 @@ test.describe('motion allowed', () => {
     await expect(anchor).not.toHaveAttribute('data-formed', '')
     await expect(anchor).toHaveAttribute('data-formed', '', { timeout: 10_000 })
   })
+
+  test('a hard-loaded 404 still gets the particle scene', async ({ page }) => {
+    // the 404 is served as the bare error shell and rendered on the client, so the inline flag script never runs
+    await page.goto('/id/halaman-tidak-ada')
+    await expect(page.locator('html')).toHaveAttribute('data-immersive', '')
+    await expect(page.locator('html')).toHaveAttribute('data-scene-ready', '', { timeout: 40_000 })
+    await expect(page.locator('canvas')).toHaveCount(1)
+  })
 })
 
 test('404 keeps its message and a way home', async ({ page }) => {
