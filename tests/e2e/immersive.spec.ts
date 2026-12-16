@@ -10,7 +10,7 @@ const ready = (page: Page) => expect(html(page)).toHaveAttribute('data-scene-rea
 // Reveal fades text in; axe must not sample a half-faded colour.
 const settled = (page: Page, sel: string) =>
   page.evaluate((s) => Promise.all(document.querySelector(s)!.getAnimations({ subtree: true })
-    .filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)), sel)
+    .filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), sel)
 
 test.describe('motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' })
