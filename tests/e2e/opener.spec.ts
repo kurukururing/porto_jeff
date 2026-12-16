@@ -11,8 +11,10 @@ test.describe('motion allowed', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Lewati' })).toBeFocused()
     await expect(dialog.getByTestId('opener-count')).toHaveText(/^\d{3}$/)
+    await expect(page.locator('main')).toHaveAttribute('inert', '')
     await expect(dialog).toBeHidden({ timeout: 6_000 }) // 3 s cap + dev server slack
     expect(await page.evaluate(() => sessionStorage.getItem('preloader-seen'))).toBe('1')
+    await expect(page.locator('[inert]')).toHaveCount(0)
     await page.reload({ waitUntil: 'networkidle' })
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })

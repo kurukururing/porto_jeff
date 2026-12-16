@@ -21,6 +21,8 @@ export function Opener() {
   // Only mounted after hydration (immersive flag), so reading storage here is safe.
   const [phase, setPhase] = useState<'open' | 'closing' | 'gone'>(() => (seen() ? 'gone' : 'open'))
   const countRef = useRef<HTMLParagraphElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement)) // before autoFocus moves it
 
   const close = () => {
     try {
@@ -33,6 +35,9 @@ export function Opener() {
   useEffect(() => {
     if (phase !== 'open') return
     document.documentElement.setAttribute('data-opening', '')
+    // aria-modal alone doesn't stop the page behind: make every other body child inert while open
+    const inerted = [...document.body.children].filter((el) => el !== dialogRef.current && !el.hasAttribute('inert') && el.tagName !== 'SCRIPT')
+    inerted.forEach((el) => el.setAttribute('inert', ''))
     const start = performance.now()
     let shown = 0
     let raf = 0
@@ -50,8 +55,10 @@ export function Opener() {
       cancelAnimationFrame(raf)
       window.removeEventListener('keydown', onKey)
       document.documentElement.removeAttribute('data-opening')
+      inerted.forEach((el) => el.removeAttribute('inert'))
+      if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) opener.focus()
     }
-  }, [phase])
+  }, [phase, opener])
 
   useEffect(() => {
     if (phase !== 'closing') return
@@ -62,6 +69,7 @@ export function Opener() {
   if (phase === 'gone') return null
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={t('loading')}
