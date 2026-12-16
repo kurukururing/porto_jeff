@@ -282,6 +282,14 @@
 html[data-opening] .scene-canvas {
   z-index: 101;
 }
+/* An image anchor shows its real picture only while its particles hold the formed cover (Particles sets data-formed). */
+[data-anchor="image"] .anchor-fallback {
+  transition: opacity 0.8s;
+}
+html[data-scene-ready] [data-anchor="image"]:not([data-formed]) .anchor-fallback {
+  opacity: 0;
+}
+
 /* Page content stays above the canvas. */
 body:not(.admin) main,
 body > footer {

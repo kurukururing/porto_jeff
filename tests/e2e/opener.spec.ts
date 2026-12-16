@@ -33,8 +33,10 @@ test.describe('motion allowed', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('preloader-seen'))).toBe('1')
   })
 
-  test('a page without scenes still closes at the 3 s cap', async ({ page }) => {
-    await page.goto('/id/projects/nama-project-1') // project detail: no [data-scene] (until Task 13), readiness never reaches 1
+  test('a stalled scene still closes at the 3 s cap', async ({ page }) => {
+    // Fonts never arrive: the hero's text formation awaits document.fonts.load, so readiness never reaches 1.
+    await page.route('**/*.woff2', () => {})
+    await page.goto('/id', { waitUntil: 'commit' })
     const dialog = page.getByRole('dialog', { name: 'Memuat' })
     await expect(dialog).toBeVisible()
     const shownAt = Date.now()

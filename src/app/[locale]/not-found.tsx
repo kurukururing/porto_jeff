@@ -4,7 +4,10 @@ import { Link } from '@/i18n/navigation'
 export default async function NotFound() {
   const t = await getTranslations('notFound')
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-1 flex-col items-start justify-center gap-4 px-6 py-section">
+    <main data-scene="not-found" className="mx-auto flex max-w-[1120px] flex-1 flex-col items-start justify-center gap-4 px-6 py-section">
+      <p data-anchor="text" data-text="404" aria-hidden className="font-display italic leading-none text-[clamp(8rem,30vw,22rem)]">
+        <span className="anchor-fallback transition-opacity duration-700 ready:opacity-0">404</span>
+      </p>
       <p className="font-mono text-label uppercase text-brand-text">404</p>
       <h1 className="font-display text-hero italic">{t('title')}</h1>
       <p className="max-w-prose text-muted-foreground">{t('text')}</p>

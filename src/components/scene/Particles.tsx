@@ -12,6 +12,7 @@ import { sceneState } from '@/lib/scene/store'
 import { fragmentShader, vertexShader } from './shaders'
 
 const INTRO_MS = 1600
+const FORMED_MS = 600 // a held scene's image anchors count as formed after this long
 const TILT = (8 * Math.PI) / 180
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2) // in-out quad
 const frame = () => new Promise(requestAnimationFrame)
@@ -55,6 +56,9 @@ function engine(parent: RootState['scene']) {
   let stopReady: (() => void) | undefined
   let live = true
   let nodeYs: number[] = [] // document y of each experience node, cached per measured scene list
+  // Image anchors of the held scene get data-formed once it has held FORMED_MS; same id, key and elements keep it.
+  let hold = { sig: '', els: [] as HTMLElement[], at: 0, set: false }
+  const unform = () => hold.els.forEach((el) => el.removeAttribute('data-formed'))
 
   const upload = (a: Formation, b: Formation) => {
     const put = (side: typeof from, f: Formation) => {
@@ -141,6 +145,18 @@ function engine(parent: RootState['scene']) {
       } // else: keep the old pair (and its progress) until both are built
     }
 
+    const held = introDone && s.from === s.to ? S.scenes[s.from] : undefined
+    const ok = held && built.get(held.id)?.key === held.key && shown[1] === built.get(held.id)?.f
+    const sig = ok ? held.id + '|' + held.key : ''
+    const els = ok ? held.anchors.flatMap((a) => (a.kind === 'image' ? [a.el] : [])) : []
+    if (sig !== hold.sig || els.length !== hold.els.length || els.some((el, i) => el !== hold.els[i])) {
+      unform()
+      hold = { sig, els, at: performance.now(), set: false }
+    } else if (sig && !hold.set && performance.now() - hold.at >= FORMED_MS) {
+      hold.set = true
+      els.forEach((el) => el.setAttribute('data-formed', ''))
+    }
+
     const p = S.pointer
     const pt = u.uPointer.value
     pt.set(p.x - vw / 2, vh / 2 - p.y, pt.z + ((p.inside ? 1 : 0) - pt.z) * 0.1)
@@ -170,6 +186,7 @@ function engine(parent: RootState['scene']) {
       live = false
       gen++
       stopReady?.()
+      unform()
       for (const id of built.keys()) delete sceneState.built[id]
       parent.remove(points)
       geo.dispose()

@@ -59,3 +59,31 @@ test('navbar anchors lead home from a project page; og metadata is complete', as
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'id')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/id\/projects\/nama-project-4$/)
 })
+
+test.describe('motion allowed', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  test.setTimeout(60_000)
+  test.beforeEach(async ({ page }) => page.addInitScript(() => sessionStorage.setItem('preloader-seen', '1')))
+
+  test('the cover forms on arrival and forms again on the next project', async ({ page }) => {
+    await page.goto('/id/projects/nama-project-1')
+    await expect(page.locator('html')).toHaveAttribute('data-scene-ready', '', { timeout: 40_000 })
+    // visible: the router keeps the previous page mounted as display:none after a client navigation
+    const anchor = page.locator('[data-scene="detail-cover"] [data-anchor="image"]').filter({ visible: true })
+    await expect(anchor).toHaveAttribute('data-formed', '', { timeout: 10_000 })
+    await page.getByRole('link', { name: /Project berikutnya/ }).click()
+    await expect(page).not.toHaveURL(/nama-project-1$/)
+    // Halaman baru mulai belum tersusun, lalu tersusun lagi. Jika Director tidak mengukur ulang
+    // saat pathname berubah, data-formed hanya mendarat di elemen lama dan langkah terakhir gagal.
+    await expect(anchor).not.toHaveAttribute('data-formed', '')
+    await expect(anchor).toHaveAttribute('data-formed', '', { timeout: 10_000 })
+  })
+})
+
+test('404 keeps its message and a way home', async ({ page }) => {
+  await page.goto('/id/halaman-tidak-ada', { waitUntil: 'networkidle' })
+  await expect(page.locator('[data-anchor="text"][data-text="404"]')).toHaveAttribute('aria-hidden', 'true')
+  await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible()
+  await page.getByRole('link', { name: 'Kembali ke beranda' }).click()
+  await expect(page).toHaveURL(/\/id$/)
+})
