@@ -20,7 +20,7 @@ export function WhatsAppButton({ href, label }: { href: string; label: string })
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="fixed bottom-6 right-6 z-40 flex size-14 items-center justify-center rounded-pill bg-primary text-primary-foreground shadow-lg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="fixed bottom-6 right-6 z-40 flex size-14 items-center justify-center glass rounded-pill text-foreground shadow-lg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <MessageCircle aria-hidden className="size-6" />
     </a>

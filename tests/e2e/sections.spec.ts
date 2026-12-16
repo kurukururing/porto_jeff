@@ -31,8 +31,12 @@ test('hovering or focusing a skill lights its star', async ({ page }) => {
   await expect.poll(async () => (await hi()).cluster).toBe(0)
 })
 
-test('axe: no color-contrast or aria violations on hero and skills', async ({ page }) => {
-  const { violations } = await new AxeBuilder({ page }).include('#hero').include('#skills').withRules(['color-contrast', 'aria-hidden-focus', 'scrollable-region-focusable']).analyze()
+test('axe: no color-contrast or aria violations on the home page', async ({ page }) => {
+  const { violations } = await new AxeBuilder({ page })
+    .include('#hero').include('#about').include('#skills').include('#projects')
+    .include('#experience').include('#credentials').include('#contact').include('footer')
+    .withRules(['color-contrast', 'aria-hidden-focus', 'scrollable-region-focusable'])
+    .analyze()
   expect(violations).toEqual([])
 })
 

@@ -58,3 +58,14 @@ test.describe('contact form', () => {
     await expect(form.locator('[name=message]')).toHaveValue(`Pesan uji ${marker} dari e2e`) // kept on error
   })
 })
+
+test('contact card carries email, WhatsApp, CV and the decorative greeting', async ({ page }) => {
+  await page.goto('/id', { waitUntil: 'networkidle' })
+  const c = page.locator('#contact')
+  const hello = c.locator('[data-anchor="text"]')
+  await expect(hello).toHaveAttribute('data-text', 'Halo.')
+  await expect(hello).toHaveAttribute('aria-hidden', 'true')
+  await expect(c.locator('a[href^="mailto:"]')).toBeVisible()
+  await expect(c.locator('a[href^="https://wa.me/"]')).toBeVisible()
+  await expect(c.getByRole('link', { name: 'Unduh CV' })).toBeVisible()
+})
