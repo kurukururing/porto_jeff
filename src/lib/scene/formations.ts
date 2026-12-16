@@ -197,7 +197,7 @@ export function pathPoints(nodes: { x: number; y: number }[], n: number, r: Rand
       x = cr(p0.x, p1.x, p2.x, p3.x)
       y = cr(p0.y, p1.y, p2.y, p3.y)
     }
-    put(out, i, x + jit(r, 3), y + jit(r, 3), 40 * Math.sin(2 * Math.PI * s) + jit(r, 3), 1.1, 1, s)
+    put(out, i, x + jit(r, 3), y + jit(r, 3), jit(r, 3), 1.1, 1, s) // flat z: any depth shifts the line sideways off the DOM rail under perspective
   }
   return out
 }

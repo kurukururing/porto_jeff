@@ -94,6 +94,8 @@ test('path: meta runs 0→1 from the first node to the last', () => {
   expect(Math.hypot(X(p, lo), Y(p, lo))).toBeLessThan(30)
   expect(Math.hypot(X(p, hi), Y(p, hi) - 600)).toBeLessThan(30)
   expect(p.meta.every((s) => s >= 0 && s <= 1)).toBe(true)
+  // flat: depth would push the line sideways off the DOM rail under perspective
+  for (let i = 0; i < 1000; i++) expect(Math.abs(p.pos[i * 3 + 2])).toBeLessThanOrEqual(3)
 })
 test('frames: points sit on the rectangle perimeters, split evenly', () => {
   const rects = [{ x: 0, y: 0, w: 100, h: 60 }, { x: 300, y: 0, w: 100, h: 60 }]
