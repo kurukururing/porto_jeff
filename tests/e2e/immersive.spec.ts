@@ -7,6 +7,11 @@ const html = (page: Page) => page.locator('html')
 const canvas = (page: Page) => page.locator('.scene-canvas')
 const ready = (page: Page) => expect(html(page)).toHaveAttribute('data-scene-ready', '', { timeout: 40_000 })
 
+// Reveal fades text in; axe must not sample a half-faded colour.
+const settled = (page: Page, sel: string) =>
+  page.evaluate((s) => Promise.all(document.querySelector(s)!.getAnimations({ subtree: true })
+    .filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)), sel)
+
 test.describe('motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' })
   test.setTimeout(60_000)
@@ -84,6 +89,7 @@ test.describe('motion allowed', () => {
     await page.goto('/id')
     await ready(page)
     await page.locator('#projects [data-step]').first().scrollIntoViewIfNeeded()
+    await settled(page, '#projects')
     const { violations } = await new AxeBuilder({ page }).include('#projects').withRules(['color-contrast', 'aria-hidden-focus']).analyze()
     expect(violations).toEqual([])
   })
@@ -104,6 +110,7 @@ test.describe('motion allowed', () => {
     await ready(page)
     for (const id of ['experience', 'credentials']) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded()
+      await settled(page, `#${id}`)
       const { violations } = await new AxeBuilder({ page }).include(`#${id}`).withRules(['color-contrast', 'aria-hidden-focus']).analyze()
       expect(violations).toEqual([])
     }
