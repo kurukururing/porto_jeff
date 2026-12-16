@@ -26,12 +26,8 @@
   },
   "footer": {
     "rights": "All rights reserved.",
-    "copyEmail": "Copy email",
-    "copied": "Email copied",
     "navLabel": "Navigate",
-    "socials": "Socials",
-    "top": "Back to top",
-    "built": "Built with Next.js & Supabase"
+    "top": "Back to top"
   },
   "sections": {
     "hero": {

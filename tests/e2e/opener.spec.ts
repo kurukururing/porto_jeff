@@ -35,6 +35,7 @@ test.describe('motion allowed', () => {
 
   test('a stalled scene still closes at the 3 s cap', async ({ page }) => {
     // Fonts never arrive: the hero's text formation awaits document.fonts.load, so readiness never reaches 1.
+    // Relies on the seed profile having photo_url = null: with a photo the portrait is an image, not text, and nothing stalls.
     await page.route('**/*.woff2', () => {})
     await page.goto('/id', { waitUntil: 'commit' })
     const dialog = page.getByRole('dialog', { name: 'Memuat' })

@@ -1,3 +1,5 @@
+> **Catatan 2026-12-11:** tampilan dan interaksi halaman publik kini mengikuti docs/superpowers/specs/2026-12-11-immersive-redesign-design.md. Dokumen ini tetap berlaku untuk admin serta token warna dan tipografi.
+
 # DESIGN.md: Portfolio Gregorius Frederick Jefferson
 
 Arah desain: **"Editorial Developer in Deep Space"**. Tipografi editorial yang elegan, latar gelap bergaya developer, satu aksen biru, dan interaksi 3D.

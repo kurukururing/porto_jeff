@@ -40,7 +40,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           <p className="font-mono text-label uppercase text-brand-text">{t('label')}</p>
           {/* pb: room for the gradient word's descender box at leading 0.9 */}
           <h1 className="mt-4 pb-[0.2em] font-display text-[clamp(3rem,10vw,9.5rem)] leading-[0.9] italic">
-            {words.join(' ')} <span className="text-gradient -mb-[0.2em] pb-[0.2em]">{last}</span>
+            {words.join(' ')} <span className="text-gradient">{last}</span>
           </h1>
           <p className="mt-4 font-mono text-label uppercase text-brand-text">
             {roles.map((r, i) => (
@@ -52,7 +52,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           </p>
           <p className="mt-2 text-sm text-muted-foreground">{profile.campus}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/#projects" data-magnetic className={`${button} bg-primary text-primary-foreground hover:opacity-90`}>
+            <Link href="/#projects" className={`${button} motion-safe:active:scale-[0.98] bg-primary text-primary-foreground hover:opacity-90`}>
               {t('ctaProjects')}
             </Link>
             {profile.cv_url && (

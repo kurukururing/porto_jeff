@@ -48,9 +48,8 @@ export function Navbar() {
         <div className="flex items-center gap-1">
           <LocaleToggle label={t('common.language')} />
           <Link
-            data-magnetic
             href="/#contact"
-            className="hidden h-10 items-center rounded-pill bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-brand hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex"
+            className="hidden h-10 items-center rounded-pill bg-primary px-5 motion-safe:active:scale-[0.98] text-sm font-medium text-primary-foreground transition-colors duration-150 ease-brand hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex"
           >
             {t('nav.cta')}
           </Link>

@@ -26,12 +26,8 @@
   },
   "footer": {
     "rights": "Seluruh hak cipta dilindungi.",
-    "copyEmail": "Salin email",
-    "copied": "Email disalin",
     "navLabel": "Navigasi",
-    "socials": "Sosial",
-    "top": "Kembali ke atas",
-    "built": "Dibuat dengan Next.js & Supabase"
+    "top": "Kembali ke atas"
   },
   "sections": {
     "hero": {

@@ -57,7 +57,7 @@ function engine(parent: RootState['scene']) {
   let live = true
   let nodeYs: number[] = [] // document y of each experience node, cached per measured scene list
   // Image anchors of the held scene get data-formed once it has held FORMED_MS; same id, key and elements keep it.
-  let hold = { sig: '', els: [] as HTMLElement[], at: 0, set: false }
+  let hold = { scene: undefined as SceneSpec | undefined, sig: '', els: [] as HTMLElement[], at: 0, set: false }
   const unform = () => hold.els.forEach((el) => el.removeAttribute('data-formed'))
 
   const upload = (a: Formation, b: Formation) => {
@@ -147,14 +147,18 @@ function engine(parent: RootState['scene']) {
 
     const held = introDone && s.from === s.to ? S.scenes[s.from] : undefined
     const ok = held && built.get(held.id)?.key === held.key && shown[1] === built.get(held.id)?.f
-    const sig = ok ? held.id + '|' + held.key : ''
-    const els = ok ? held.anchors.flatMap((a) => (a.kind === 'image' ? [a.el] : [])) : []
-    if (sig !== hold.sig || els.length !== hold.els.length || els.some((el, i) => el !== hold.els[i])) {
-      unform()
-      hold = { sig, els, at: performance.now(), set: false }
-    } else if (sig && !hold.set && performance.now() - hold.at >= FORMED_MS) {
+    const cur = ok ? held : undefined
+    if (cur !== hold.scene) {
+      // the scene object changed (or the hold began/ended): only then build the signature, so steady frames allocate nothing
+      const sig = cur ? cur.id + '|' + cur.key : ''
+      const els = cur ? cur.anchors.flatMap((a) => (a.kind === 'image' ? [a.el] : [])) : []
+      if (sig !== hold.sig || els.length !== hold.els.length || els.some((el, i) => el !== hold.els[i])) {
+        unform()
+        hold = { scene: cur, sig, els, at: performance.now(), set: false }
+      } else hold.scene = cur
+    } else if (cur && !hold.set && performance.now() - hold.at >= FORMED_MS) {
       hold.set = true
-      els.forEach((el) => el.setAttribute('data-formed', ''))
+      hold.els.forEach((el) => el.setAttribute('data-formed', ''))
     }
 
     const p = S.pointer

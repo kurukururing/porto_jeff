@@ -148,8 +148,8 @@
   color: transparent;
   /* the gradient paints only inside the box: pad so the italic overhang and descenders are not cut, then cancel the padding in layout */
   display: inline-block;
-  padding: 0.05em 0.12em 0.15em;
-  margin: -0.05em -0.12em -0.15em;
+  padding: 0.05em 0.12em 0.2em;
+  margin: -0.05em -0.12em -0.2em;
 }
 /* Scroll reveal: Reveal.tsx sets data-reveal only after hydration, so SSR/no-JS content stays visible. */
 [data-reveal='hidden'] {
@@ -179,34 +179,8 @@
   transition-delay: calc(var(--i, 0) * 70ms);
 }
 
-/* Pointer-driven effects: variables come from PointerEffects.tsx; only fine pointers without reduced motion. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-tilt] {
-    position: relative;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 200ms var(--ease-brand), border-color 200ms var(--ease-brand);
-  }
-  [data-tilt]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 250ms var(--ease-brand);
-    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--foreground) 10%, transparent), transparent 65%);
-  }
-  [data-tilt]:hover::after {
-    opacity: 1;
-  }
-  [data-magnetic] {
-    transform: translate(var(--tx, 0px), var(--ty, 0px));
-    transition: transform 250ms var(--ease-brand), scale 120ms var(--ease-brand), background-color 150ms, opacity 150ms;
-  }
-}
 /* Press feedback (any pointer, still off under reduced motion). */
 @media (prefers-reduced-motion: no-preference) {
-  [data-magnetic]:active,
   [data-slot='button']:active:not(:disabled) {
     scale: 0.98;
   }
@@ -317,7 +291,7 @@ body > footer {
     border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
   }
 }
-/* Faint grid + top glow behind admin pages (same language as .footer-grid). */
+/* Faint grid + top glow behind admin pages. */
 .admin-grid {
   background-image:
     radial-gradient(ellipse 50% 35% at 50% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
