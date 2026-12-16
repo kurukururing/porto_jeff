@@ -117,7 +117,12 @@ function engine(parent: RootState['scene']) {
       void rebuild(scenes, { w: vw, h: vh })
     }
 
-    const target = (k: number) => built.get(S.scenes[k]?.id ?? '')?.f
+    // a built formation counts only for the scene's current key (same id, new project => keep the old pair until rebuilt)
+    const target = (k: number) => {
+      const sc = S.scenes[k]
+      const b = sc && built.get(sc.id)
+      return b && b.key === sc.key ? b.f : undefined
+    }
     const current = target(s.active)
 
     if (introAt === null && current) {
